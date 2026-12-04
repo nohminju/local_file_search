@@ -98,7 +98,7 @@ class DocumentSearch:
                 image_vectors.extend(vectors)
                 image_chunks.extend(file_images)
 
-                 # 이미지 내부의 문자를 추출하여 문서 검색용 청크 생성
+                # 이미지 내부의 문자를 추출하여 문서 검색용 청크 생성
                 if self.ocr_extractor is not None:
                     for chunk in file_images:
                         ocr_text = self.ocr_extractor.extract(chunk.image)
@@ -163,11 +163,17 @@ class DocumentSearch:
 
         results = []
         seen = set()
+        # 모드에 따라 허용할 확장자 결정 (문서 검색엔 문서만, 이미지 검색엔 이미지만)
+        allowed_extensions = DOCUMENT_EXTENSIONS if mode == 'documents' else IMAGE_EXTENSIONS
+
         # FAISS가 점수순으로 반환하므로 같은 파일의 첫 결과가 최고 점수다.
         for hit in hits:
             if mode == 'documents' and hit['chunk'].get('chunk_type') == 'filename':
                 continue  # 이전 인덱스의 파일명 청크도 검색에 사용하지 않는다.
-            file_id = self.file_ids[hit['chunk']['file_path']]
+            file_path = hit['chunk']['file_path']
+            if Path(file_path).suffix.lower() not in allowed_extensions:
+                continue
+            file_id = self.file_ids[file_path]
             if file_id in seen:
                 continue
             seen.add(file_id)
