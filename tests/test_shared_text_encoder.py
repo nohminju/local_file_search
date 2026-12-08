@@ -34,6 +34,7 @@ class SharedTextEncoderTests(unittest.TestCase):
              patch('app.DocumentTextPreparer') as prepare_class, \
              patch('app.OCRExtractor') as ocr_class, \
              patch('app.Repository'), patch('app.FaissManager') as index_class:
+            sentence_class.return_value.backend = 'torch'
             service = build_service()
             try:
                 text_class.assert_called_once_with(model=image_class.return_value.model,

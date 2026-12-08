@@ -1,5 +1,7 @@
 # 담당 범위
 
+> 2026-12-09 후속: [본문 FP32 CPU 최적화·동일 조건 실모델 비교](BODY_EMBEDDING_OPTIMIZATION_2026-12-09.md). 번역과 문서 내부 이미지 분석은 유지한다. 아래 이전 날짜의 측정은 당시 이력으로 보존한다.
+
 > 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
 
 2026-12-08 사용자 확인: `app.py`, `connection/service.py`, `gui/window.py`는 이수아 담당이다. 담당은 파일 전체의 단독 작성자와 다르며 기존 팀원 기여는 Git 이력으로 구분한다. 이번 수정의 상세 내용·이유·테스트는 [팀 공유 문서](TEAM_CHANGE_SUMMARY_2026-12-08.md)를 따른다.
@@ -11,7 +13,7 @@
 | 윤소영 | `similarity/document_embedder.py`, `query_encoder/text_encoder.py` | 기존 청크 임베딩·검색어 번역/인코딩 구현 |
 | 임현서 | `file_encoder/image_encoder.py`, `file_encoder/document_encoder.py` | 이미지와 문서 내부 이미지 인코딩 |
 | 노민주 | `database/db_info.py`, `database/manager.py`, `database/document_faiss.py`, `database/image_faiss.py` | 파일 자료형·SQLite·본문/이미지 FAISS |
-| 사용자 요청에 따른 AI 통합 코드 | `connection/analysis_cache.py`, `connection/text_preparation.py`, `connection/sentence_document_embedder.py`, 연결 테스트·문서 | 폴더별 저장/복원, 모델 길이 분할, 별도 본문 모델 연결. 신규 캐시와 기존 어댑터를 구분 |
+| 사용자 요청에 따른 AI 통합 코드 | `connection/analysis_cache.py`, `connection/text_preparation.py`, `connection/sentence_document_embedder.py`, `connection/onnx_body.py`, 연결 테스트·문서 | 폴더별 저장/복원, 모델 길이 분할, 별도 본문 모델 연결. 신규 캐시와 기존 어댑터를 구분. 후속 CPU ONNX 변환·실행은 AI 통합 코드 |
 
 ## 후속 final 최초 분석 최적화
 

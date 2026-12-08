@@ -31,6 +31,7 @@ def build_service(*, enable_ocr=False, progress=None, cache_dir=None):
     )
     report('본문 검색 모델 준비 중 (첫 실행은 다운로드가 필요합니다)')
     document_embedder = SentenceDocumentEmbedder()
+    report(f'본문 검색 모델 준비 완료: {document_embedder.backend}')
     text_preparer = DocumentTextPreparer(document_embedder.model.tokenizer,
                                          document_embedder.model.max_seq_length)
 
@@ -54,6 +55,7 @@ def build_service(*, enable_ocr=False, progress=None, cache_dir=None):
     max_length = document_embedder.model.max_seq_length
     settings = dict(image_model=model_name, image_weights=pretrained,
                     body_model='jhgan/ko-sroberta-multitask',
+                    body_backend=document_embedder.backend,
                     max_seq_length=max_length if isinstance(max_length, int) else None,
                     overlap=32, ocr=enable_ocr, ocr_languages=['ko', 'en'],
                     ocr_min_confidence=0.3, doc_dim=768, img_dim=512)

@@ -1,5 +1,7 @@
 # 최초 분석 단회 측정 기록 — 해석 정정
 
+> 2026-12-09 후속: [본문 FP32 CPU 최적화·동일 조건 실모델 비교](BODY_EMBEDDING_OPTIMIZATION_2026-12-09.md). 번역과 문서 내부 이미지 분석은 유지한다. 아래 이전 날짜의 측정은 당시 이력으로 보존한다.
+
 > 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
 
 2026-12-08(KST). 작업 폴더: `C:\Capstone\document-search-demo-final`. 개인 GitHub 브랜치: [document-search-demo-final](https://github.com/Edmond1889/local_file_search/tree/document-search-demo-final).
