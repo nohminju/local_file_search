@@ -76,6 +76,7 @@ class DocumentSearch:
         reused, metadata_changed = 0, False
         dims = self.vector_index.dims
         text_chunks = []
+        image_vectors = {}  # 이번 분석에서 같은 이미지의 벡터 공유. 원본 픽셀은 보관하지 않음
         for file_number, file_path in enumerate(files, 1):
             path = Path(file_path)
             prefix = f'[{file_number}/{len(files)}] {path.name}'
@@ -122,9 +123,7 @@ class DocumentSearch:
             file_images = [chunk for chunk in chunks if chunk.image is not None]
             if file_images:
                 report(f'{prefix}: 이미지 {len(file_images)}개 분석 중')
-                vectors = encoder.encode_batch([chunk.image for chunk in file_images])
-                if len(vectors) != len(file_images):
-                    raise ValueError("이미지 벡터 수와 청크 수가 일치하지 않습니다.")
+                vectors = self._encode_images(encoder, file_images, image_vectors)
                 entry.image_vectors = np.asarray(vectors, dtype=np.float32)
                 # 검색 메타데이터에는 원본 픽셀이 필요 없다. 폴더 전체 이미지를 보관하지 않는다.
                 entry.image_chunks = [replace(chunk, image=None) for chunk in file_images]
@@ -212,6 +211,27 @@ class DocumentSearch:
                                    cache_enabled=self.analysis_cache is not None)
         report(f'분석 완료: 재사용 {reused}개 / 새로 분석 {len(entries) - reused}개 / 삭제 {deleted}개')
         return documents, failures
+
+    @staticmethod
+    def _encode_images(encoder, chunks, cache):
+        """로더가 RGB로 정규화한 같은 픽셀·방향 정보를 한 번 분석하고 순서 복원."""
+        keys, missing = [], {}
+        for chunk in chunks:
+            image = chunk.image
+            digest = sha256(str((image.mode, image.size)).encode('ascii'))
+            digest.update(image.getexif().tobytes())
+            digest.update(image.tobytes())
+            key = (id(encoder), digest.digest())
+            keys.append(key)
+            if key not in cache and key not in missing:
+                missing[key] = image
+        if missing:
+            vectors = encoder.encode_batch(list(missing.values()))
+            if len(vectors) != len(missing):
+                raise ValueError("이미지 벡터 수와 청크 수가 일치하지 않습니다.")
+            for key, vector in zip(missing, vectors):
+                cache[key] = np.asarray(vector, dtype=np.float32).copy()
+        return np.asarray([cache[key] for key in keys], dtype=np.float32)
 
     @staticmethod
     def _file_hash(path):

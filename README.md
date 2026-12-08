@@ -1,6 +1,6 @@
 # Local File Search
 
-PDF·PPTX의 추출 본문과 내부 이미지, 일반 이미지를 검색합니다. 현재 실행 기준은 `document-search-demo-v4`의 HEAD `9cb7df9`와 2026-12-08 로컬 변경입니다. [파일별 변경·이유·검증·노션 요약](docs/TEAM_CHANGE_SUMMARY_2026-12-08.md)을 먼저 참고하세요. Git 반영 상태와 후속 작업은 [활동 기록](docs/ACTIVITY_LOG.md)을 참고하세요.
+PDF·PPTX의 추출 본문과 내부 이미지, 일반 이미지를 검색합니다. 현재 작업 폴더와 개인 GitHub 브랜치는 `document-search-demo-final`입니다. 기준본 `1700f69` 이후 최초 분석 최적화를 적용했습니다. [파일별 변경·이유·검증·노션 요약](docs/TEAM_CHANGE_SUMMARY_2026-12-08.md)을 먼저 참고하세요. Git 반영 상태와 후속 작업은 [활동 기록](docs/ACTIVITY_LOG.md)을 참고하세요.
 
 ## 1. main에서 받은 팀원 변경
 
@@ -36,7 +36,7 @@ FAISS 저장·복원은 원래 있던 기능입니다. 이번 변경 전체를 �
 
 기존 본문 어댑터·긴 본문 분할·이미지 모델 공유는 이번에 새로 만든 기능이 아니라 유지한 연결 구조입니다. 이후 실행 오류 점검에서는 app.py 첫 줄에 들어가 있던 터미널 명령 `python app.py --gui`만 제거했고 구문 검사와 앱 import가 통과했습니다. 팀원 GUI 계산식은 추가 수정하지 않았습니다.
 
-기존 미커밋 작업은 stash 백업으로 보존했습니다. 당시 통합 수정과 비교 보고서는 사용자 저장소의 document-demo-v3 브랜치에서 관리했습니다. 원본 방식은 별도 compare 브랜치에서 비교할 수 있습니다. **GitHub main만 내려받으면 이 브랜치의 변경이 포함되지 않습니다.** 다른 사람이 같은 상태를 실행하려면 현재 수정본이 포함된 프로젝트 폴더를 전달받아야 합니다. 다른 PC에는 가상환경을 복사하지 말고 아래 절차로 새로 만드세요.
+기존 미커밋 작업은 stash 백업으로 보존했습니다. 당시 통합 수정과 비교 보고서는 사용자 저장소의 document-demo-v3 브랜치에서 관리했습니다. 원본 방식은 별도 compare 브랜치에서 비교할 수 있습니다. **GitHub main만 내려받으면 이 브랜치의 변경이 포함되지 않습니다.** 현재 코드는 개인 GitHub의 [document-search-demo-final 브랜치](https://github.com/Edmond1889/local_file_search/tree/document-search-demo-final)를 받으면 됩니다. 위 표는 11월 통합 이력이며 최신 성능 검증은 아래 별도 안내를 따릅니다. 다른 PC에는 가상환경을 복사하지 말고 아래 절차로 새로 만드세요.
 
 <a id="분석과-검색-흐름"></a>
 
@@ -133,7 +133,7 @@ DEEPL_API_KEY=본인의_API_키
 아래 경로는 이 PC에만 해당합니다. 다른 사람은 위 절차로 자신의 .venv를 만드세요.
 
 ```powershell
-Set-Location C:\Capstone\document-search-demo-v4
+Set-Location C:\Capstone\document-search-demo-final
 & C:\Capstone\.venv314\Scripts\python.exe app.py --gui
 ```
 
@@ -153,6 +153,8 @@ Set-Location C:\Capstone\document-search-demo-v4
 콘솔 실행은 같은 Python으로 `app.py`만 실행하면 됩니다.
 
 ## 검증과 추가 문서
+
+최초 분석 최적화 후 회귀 **146개 통과**. 같은 전체 124개를 비어 있는 캐시로 비교해 분석 919.720초 → 635.759초를 관측했습니다. 같은 이미지의 반복 인코딩만 줄였으며 번역·문서 내부 이미지 분석은 유지했습니다. 모델 준비 제외·CPU·OCR 꺼짐·각 1회 측정입니다. [최신 전후 결과·조건·재현 방법](docs/FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md)을 먼저 참고하세요. 아래 140개/624.344초 등의 값은 앞선 v4 검증 이력입니다.
 
 [원본 main과 통합본의 실제 검색 비교](docs/MAIN_COMPARISON_2026-11-25.md)에서 코드 차이·전체 질의 순위·원본 점수를 확인할 수 있습니다. 원본 방식 직접 실행은 [compare 브랜치](https://github.com/nohminju/local_file_search/tree/compare)의 안내를 참고하세요.
 

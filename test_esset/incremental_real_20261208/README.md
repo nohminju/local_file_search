@@ -17,3 +17,5 @@
 검증 보고서: [실제 모델 추가·변경·삭제 검사](../../docs/REAL_INCREMENTAL_VALIDATION_2026-12-08.md).
 
 코드 정리 후 전체 폴더 재검증과 현재 제한은 [팀 공유 문서](../../docs/TEAM_CHANGE_SUMMARY_2026-12-08.md)를 따른다. 기존 11개 샘플의 바이트는 이번 문서 정리에서 변경하지 않았다.
+
+final 폴더의 최초 분석 최적화 전후 비교: [최신 실제 모델 보고서](../../docs/FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md). 샘플 파일의 바이트는 유지했다.

@@ -11,6 +11,10 @@
 | 노민주 | `database/db_info.py`, `database/manager.py`, `database/document_faiss.py`, `database/image_faiss.py` | 파일 자료형·SQLite·본문/이미지 FAISS |
 | 사용자 요청에 따른 AI 통합 코드 | `connection/analysis_cache.py`, `connection/text_preparation.py`, `connection/sentence_document_embedder.py`, 연결 테스트·문서 | 폴더별 저장/복원, 모델 길이 분할, 별도 본문 모델 연결. 신규 캐시와 기존 어댑터를 구분 |
 
+## 후속 final 최초 분석 최적화
+
+사용자 요청으로 final 폴더와 같은 이름의 개인 브랜치에서 작업한다. 사용자 담당 connection/service.py에 분석 1회 내 동일 이미지 벡터 재사용을 추가했다. 픽셀·EXIF·인코더를 구분하고 파일·페이지·OCR 연결은 보존한다. 번역·팀원 로더/인코더/DB 구현은 수정하지 않았다. [파일별 변경·실제 모델 비교](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md)를 참고한다.
+
 ## 현재 연결과 수정 경계
 
 - app.py가 ko-sroberta(768차원)와 OpenCLIP(512차원)을 조립한다. 본문 검색어는 기존 임베더의 한→영 번역을 거치고, 이미지 검색어는 서비스가 기존 번역기를 거쳐 인코딩한다.

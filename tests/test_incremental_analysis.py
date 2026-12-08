@@ -187,6 +187,20 @@ class IncrementalAnalysisTests(unittest.TestCase):
         self.assertEqual(warm.analysis_cache.load(self.folder), {})
         self.assertEqual(warm.search('apple'), [])
 
+    def test_repeated_pdf_images_keep_both_files_and_ocr_connections(self):
+        for name in ('first.pdf', 'second.pdf'):
+            Image.new('RGB', (120, 120), 'blue').save(self.folder / name, format='PDF')
+        service = self.make_service(ocr=True)
+        documents, failures = service.analyze(self.folder)
+        self.assertEqual((len(documents), len(failures)), (2, 0))
+        service.image_encoder.encode_batch.assert_called_once()
+        self.assertEqual(len(service.image_encoder.encode_batch.call_args.args[0]), 1)
+        self.assertEqual(service.ocr_extractor.extract.call_count, 2)
+        self.assertEqual(len(service.vector_index.chunk_metas['img']), 2)
+        self.assertEqual(len(service.vector_index.chunk_metas['doc']), 2)
+        self.assertEqual({hit.file_name for hit, _ in service.search('apple', mode='documents')},
+                         {'first.pdf', 'second.pdf'})
+
     def test_ocr_or_model_profile_change_reanalyzes_every_file(self):
         self.warm_start()
         changed = self.make_service('profile-ocr-on', ocr=True)
