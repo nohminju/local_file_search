@@ -4,7 +4,8 @@
 
 | 문서 | 용도 |
 |---|---|
-| [최초 분석 최적화 전후 비교](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md) | 최신 146개 회귀·124개 실모델 전후 비교·중복 이미지 재사용·final 폴더 실행 |
+| [최신 통제 반복 검증](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md) | 624초/635초 해석 정정·A-B-B-A 4회·전체 벡터/페이지 보존 |
+| [이전 단회 전후 측정·해석 정정](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md) | 당시 146개 회귀·124개 단회 측정 이력. 현재 해석은 반복 검증 보고서 우선 |
 | [팀 공유 변경 요약](TEAM_CHANGE_SUMMARY_2026-12-08.md) | 파일별 변경·이유·담당·테스트·과설계 점검·노션 붙여넣기 요약 |
 | [프로젝트 실행 안내](../README.md) | Windows 설치·final 실행 경로·DeepL 설정·현재 검증 명령 |
 | [현재 검색 동작](SEARCH_BEHAVIOR.md) | 검색 대상과 근거, 번역·OCR·증분 분석, 과거 실험과 구분 |

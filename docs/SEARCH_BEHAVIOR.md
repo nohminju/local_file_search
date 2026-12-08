@@ -1,5 +1,7 @@
 # 현재 검색 동작과 검증
 
+> 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
+
 2026-12-08 후속: 현재 작업은 document-search-demo-final 폴더·브랜치에서 수행한다. [최초 분석 전후 실측](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md)에 이미지 중복 추론 재사용·146개 회귀·실제 124개 비교를 기록했다. 아래 v4 수치와 11월 기록은 이력이다.
 
 현재 기준: 2026-12-08, v4 HEAD `9cb7df9`와 로컬 통합 변경. [파일별 변경·테스트·과설계 점검](TEAM_CHANGE_SUMMARY_2026-12-08.md), [실제 증분 검증](REAL_INCREMENTAL_VALIDATION_2026-12-08.md), [이슈 원인과 개선안](ISSUE_ANALYSIS_LOADING_2026-12-08.md).

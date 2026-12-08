@@ -1,5 +1,7 @@
 # 담당 범위
 
+> 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
+
 2026-12-08 사용자 확인: `app.py`, `connection/service.py`, `gui/window.py`는 이수아 담당이다. 담당은 파일 전체의 단독 작성자와 다르며 기존 팀원 기여는 Git 이력으로 구분한다. 이번 수정의 상세 내용·이유·테스트는 [팀 공유 문서](TEAM_CHANGE_SUMMARY_2026-12-08.md)를 따른다.
 
 | 담당자 | 파일·영역 | 현재 책임 |
