@@ -49,9 +49,9 @@ class SharedTextEncoderTests(unittest.TestCase):
                                                        sentence_class.return_value.model.max_seq_length)
                 self.assertIs(service.text_preparer, prepare_class.return_value)
 
-                # OCR 모델 생성 및 서비스 연결 확인
-                ocr_class.assert_called_once_with()
-                self.assertIs(service.ocr_extractor, ocr_class.return_value)
+                # 기본 분석은 OCR 모델을 만들지 않는다.
+                ocr_class.assert_not_called()
+                self.assertIsNone(service.ocr_extractor)
 
                 from app import translate_ko_to_en
                 self.assertIs(service.image_query_translator, translate_ko_to_en)

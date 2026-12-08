@@ -20,15 +20,18 @@ class GuiConnectionTests(unittest.TestCase):
         app.folder = 'documents'
         app.active_search_mode = 'hybrid'
         app.busy = False
+        app.analysis_started = None
+        app.analysis_stage = ''
         app.service = None
         app.messages = queue.Queue()
         app.tasks = queue.Queue()
         for name in ('service_factory', 'status', 'folder_button', 'analyze_button',
                      'search_button', 'show_message', 'show_results', 'after',
-                     'query_entry', 'mode_selector'):
+                     'query_entry', 'mode_selector', 'ocr_option'):
             setattr(app, name, Mock())
         app.query_entry.get.return_value = '검색 문장'
-        app.mode_selector.get.return_value = '통합검색'
+        app.mode_selector.get.return_value = '문서 검색'
+        app.ocr_option.get.return_value = 0
         return app
 
     def test_successful_analysis_keeps_same_service_for_search(self):
@@ -44,7 +47,8 @@ class GuiConnectionTests(unittest.TestCase):
         app.poll_messages()
         self.assertIs(app.service, service)
         self.assertFalse(app.busy)
-        service.analyze.assert_called_once_with('documents')
+        service.analyze.assert_called_once_with('documents', progress=app.report_progress)
+        app.service_factory.assert_called_once_with(enable_ocr=False, progress=app.report_progress)
         app.search_button.configure.assert_called_with(state='normal')
 
     def test_failed_analysis_discards_previous_service(self):
@@ -65,11 +69,11 @@ class GuiConnectionTests(unittest.TestCase):
         app.service.search.return_value = []
         app.search()
         job, args = app.tasks.get_nowait()
-        self.assertEqual(args, ('검색 문장', 'hybrid'))
+        self.assertEqual(args, ('검색 문장', 'documents'))
         self.assertTrue(app.busy)
         app.messages.put((job, job(*args), None))
         app.poll_messages()
-        app.service.search.assert_called_once_with('검색 문장')
+        app.service.search.assert_called_once_with('검색 문장', mode='documents')
         app.show_results.assert_called_once_with([])
         self.assertFalse(app.busy)
 
@@ -80,6 +84,23 @@ class GuiConnectionTests(unittest.TestCase):
         app.analyze()
         app.search()
         self.assertTrue(app.tasks.empty())
+
+    def test_progress_keeps_analysis_busy_until_completion(self):
+        app = self.make_app()
+        app.analyze()
+        app.report_progress('sample.pdf: OCR 1/2 처리 중')
+        app.poll_messages()
+        self.assertTrue(app.busy)
+        self.assertIsNone(app.service)
+        self.assertIn('sample.pdf: OCR 1/2', app.status.configure.call_args.kwargs['text'])
+
+    def test_ocr_choice_is_captured_before_worker_runs(self):
+        app = self.make_app()
+        app.ocr_option.get.return_value = 1
+        app.analyze()
+        job, args = app.tasks.get_nowait()
+        self.assertEqual(args, ('documents', True))
+        app.ocr_option.configure.assert_called_with(state='disabled')
 
     def test_result_card_shows_original_score_and_source(self):
         app = self.make_app()
@@ -96,7 +117,7 @@ class GuiConnectionTests(unittest.TestCase):
 
 
     def test_individual_modes_are_captured_on_main_thread_and_passed_to_worker(self):
-        for label, mode in [('이미지 검색', 'images'), ('본문 검색', 'documents')]:
+        for label, mode in [('이미지 검색', 'images'), ('문서 검색', 'documents')]:
             with self.subTest(mode=mode):
                 app = self.make_app()
                 app.service = Mock()
@@ -127,3 +148,22 @@ class GuiConnectionTests(unittest.TestCase):
         app = self.make_app()
         app.set_busy(True)
         app.mode_selector.configure.assert_called_with(state='disabled')
+
+    def test_analysis_summary_separates_reused_new_and_deleted_files(self):
+        app = self.make_app()
+        service = Mock()
+        service.analysis_stats = dict(cache_enabled=True, reused=8, analyzed=2, deleted=1)
+        app.messages.put((app.analyze_job, (service, [None] * 10, []), None))
+        app.poll_messages()
+        status = app.status.configure.call_args.kwargs['text']
+        self.assertIn('재사용 8개', status)
+        self.assertIn('새로 분석 2개', status)
+        self.assertIn('삭제 1개', status)
+
+    def test_document_mode_description_includes_document_images(self):
+        app = self.make_app()
+        app.clear_results = Mock()
+        app.on_mode_change('문서 검색')
+        text = app.status.configure.call_args.kwargs['text']
+        self.assertIn('PDF·PPTX', text)
+        self.assertIn('본문·이미지', text)

@@ -10,6 +10,7 @@ study/.ipynb_checkpoints/
 study/
 .integration-tmp/
 .models/
+.analysis-cache/
 .env
 .env.*
 !.env.example

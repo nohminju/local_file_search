@@ -4,6 +4,7 @@ import queue
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
@@ -14,7 +15,7 @@ ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
 
-SEARCH_MODES = {'이미지 검색': 'images', '본문 검색': 'documents'}
+SEARCH_MODES = {'이미지 검색': 'images', '문서 검색': 'documents'}
 
 
 class DocumentSearchApp(ctk.CTk):
@@ -26,6 +27,8 @@ class DocumentSearchApp(ctk.CTk):
         self.service = None
         self.folder = ""
         self.busy = False
+        self.analysis_started = None
+        self.analysis_stage = ''
         self.active_search_mode = 'documents'
         self.messages = queue.Queue()
         self.tasks = queue.Queue()
@@ -55,13 +58,15 @@ class DocumentSearchApp(ctk.CTk):
         self.folder_button.grid(row=0, column=1, padx=(0, 8))
         self.analyze_button = ctk.CTkButton(folder_row, text="분석", width=75, command=self.analyze)
         self.analyze_button.grid(row=0, column=2)
+        self.ocr_option = ctk.CTkCheckBox(folder_row, text='이미지 문자 인식(OCR, 느림)')
+        self.ocr_option.grid(row=1, column=0, columnspan=3, sticky='w', pady=(8, 0))
 
         search_row = ctk.CTkFrame(content, fg_color="transparent")
         search_row.grid(row=2, column=0, sticky="ew", pady=(0, 12))
         search_row.grid_columnconfigure(0, weight=1)
         self.mode_selector = ctk.CTkSegmentedButton(
             search_row, values=list(SEARCH_MODES), command=self.on_mode_change)
-        self.mode_selector.set('본문 검색')
+        self.mode_selector.set('문서 검색')
         self.mode_selector.grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, 8))
         self.query_entry = ctk.CTkEntry(
             search_row, height=42, placeholder_text="찾고 싶은 파일의 내용을 입력하세요"
@@ -96,6 +101,7 @@ class DocumentSearchApp(ctk.CTk):
         self.busy = busy
         self.folder_button.configure(state="disabled" if busy else "normal")
         self.analyze_button.configure(state="disabled" if busy else "normal")
+        self.ocr_option.configure(state="disabled" if busy else "normal")
         self.mode_selector.configure(state="disabled" if busy else "normal")
         self.search_button.configure(state="normal" if self.service and not busy else "disabled")
         if text:
@@ -103,8 +109,8 @@ class DocumentSearchApp(ctk.CTk):
 
     def on_mode_change(self, label):
         self.clear_results()
-        if label == '본문 검색':
-            text = '본문 검색: 추출한 글의 원본 점수순 상위 5개 (파일명 제외·하한 미적용)'
+        if label == '문서 검색':
+            text = '문서 검색: PDF·PPTX의 본문·이미지 및 선택한 OCR 활용 (상위 5개·하한 미적용)'
         else:
             text = '이미지 검색: 원본 점수순 상위 5개 (하한 미적용)'
         self.status.configure(text=text)
@@ -139,13 +145,18 @@ class DocumentSearchApp(ctk.CTk):
             self.status.configure(text="먼저 폴더를 선택하세요.")
             return
         self.service = None
+        self.analysis_started = time.monotonic()
+        self.analysis_stage = '모델 준비 중'
         self.set_busy(True, "모델 준비 및 파일 분석 중... (첫 실행은 시간이 걸릴 수 있습니다)")
         self.show_message("파일을 분석하고 있습니다...")
-        self.run_worker(self.analyze_job, self.folder)
+        self.run_worker(self.analyze_job, self.folder, bool(self.ocr_option.get()))
 
-    def analyze_job(self, folder):
-        service = self.service_factory()
-        documents, failures = service.analyze(folder)
+    def report_progress(self, message):
+        self.messages.put(('progress', message, None))
+
+    def analyze_job(self, folder, enable_ocr=False):
+        service = self.service_factory(enable_ocr=enable_ocr, progress=self.report_progress)
+        documents, failures = service.analyze(folder, progress=self.report_progress)
         return service, documents, failures
 
     def search(self):
@@ -167,13 +178,21 @@ class DocumentSearchApp(ctk.CTk):
         try:
             while True:
                 job, result, error = self.messages.get_nowait()
+                if job == 'progress':
+                    self.analysis_stage = result
+                    continue
+                self.analysis_started = None
                 self.set_busy(False)
                 if error:
                     self.show_message("작업에 실패했습니다.")
                     self.status.configure(text=f"오류: {error}")
                 elif job == self.analyze_job:
                     self.service, documents, failures = result
-                    self.set_busy(False, f"분석 완료: {len(documents)}개 파일 / 읽기 실패 {len(failures)}개")
+                    text = f"분석 완료: {len(documents)}개 파일 / 읽기 실패 {len(failures)}개"
+                    stats = getattr(self.service, 'analysis_stats', None)
+                    if isinstance(stats, dict) and stats.get('cache_enabled'):
+                        text += f" / 재사용 {stats['reused']}개 · 새로 분석 {stats['analyzed']}개 · 삭제 {stats['deleted']}개"
+                    self.set_busy(False, text)
                     if failures:
                         self.show_message("분석 완료. 일부 파일은 읽지 못했습니다. 검색을 진행할 수 있습니다.")
                     else:
@@ -184,9 +203,12 @@ class DocumentSearchApp(ctk.CTk):
                     self.status.configure(text=f"{label}: {len(result)}개 (원본 점수순·하한 미적용, 유사도는 확률이 아닙니다)")
         except queue.Empty:
             pass
+        if self.busy and self.analysis_started is not None:
+            elapsed = int(time.monotonic() - self.analysis_started)
+            self.status.configure(text=f'{self.analysis_stage} · {elapsed}초 경과')
         self.after(100, self.poll_messages)
 
-    # [수정] 원본 유사도(0.15~0.32 구간)를 사용자에게 직관적인 백분율(0~100%)로 변환
+    # 원본 0.15~0.32를 0~100%로 환산한 표시값. 정확도·확률이 아님
     @staticmethod
     def _format_percent(score: float, min_val: float = 0.15, max_val: float = 0.32) -> float:
         percent = (score - min_val) / (max_val - min_val) * 100.0
@@ -200,7 +222,7 @@ class DocumentSearchApp(ctk.CTk):
         for index, result in enumerate(results):
             info, score = result
             source = {"documents": "본문", "images": "이미지"}[result.source]
-            # [수정] 원본 점수를 백분율로 변환하여 화면에 함께 표시
+            # 원본 유사도와 환산 표시값을 함께 표시
             percent = self._format_percent(score)
             path = str(info.file_path)
             card = ctk.CTkFrame(self.results_frame, corner_radius=8)

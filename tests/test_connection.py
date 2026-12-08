@@ -86,28 +86,69 @@ class ConnectionTests(unittest.TestCase):
         for file_id in self.service.file_ids.values():
             self.assertIsNotNone(self.repository.find_by_id(file_id))
 
-    def test_document_search_deduplicates_pages_and_does_not_use_clip_query(self):
+    def test_document_search_uses_body_and_document_images_without_duplicate_files(self):
         self.make_documents()
         self.service.analyze(self.folder)
         results = self.service.search('apple query', mode='documents')
         self.assertEqual(results[0][0].file_name, 'apple.pdf')
         self.assertEqual(len([r for r in results if r[0].file_name == 'apple.pdf']), 1)
-        self.query_encoder.encode_text.assert_not_called()
+        self.query_encoder.encode_text.assert_called_once_with('apple query')
         self.embedder.model.encode.assert_called_with(['apple query'], batch_size=8, convert_to_numpy=True, normalize_embeddings=True, show_progress_bar=False)
         self.assertEqual(len(self.service.search('apple query', top_k=2, mode='documents')), 2)
+
+    def test_document_mode_can_rank_pptx_by_its_image_instead_of_body(self):
+        self.make_documents()
+        self.service.analyze(self.folder)
+        results = self.service.search('apple', mode='documents')
+        by_name = {result[0].file_name: result for result in results}
+        self.assertEqual(set(by_name), {'apple.pdf', 'banana.pptx'})
+        self.assertEqual(by_name['banana.pptx'].source, 'images')
+        self.assertAlmostEqual(by_name['banana.pptx'][1], 1.)
+
+    def test_document_filter_precedes_limit_even_when_photos_score_higher(self):
+        for i in range(7):
+            Image.new('RGB', (120, 120), 'red').save(self.folder / f'photo{i}.png')
+        Image.new('RGB', (120, 120), 'blue').save(self.folder / 'SCAN.PDF', format='PDF')
+        self.image_encoder.encode_batch.side_effect = lambda images: np.array([[1., 0.]] * len(images))
+        self.document_encoder.encode_batch.side_effect = lambda images: np.array([[0., 1.]] * len(images))
+        self.query_encoder.encode_text.return_value = np.array([[1., 0.]])
+        self.service.analyze(self.folder)
+        results = self.service.search('image', top_k=1, mode='documents')
+        self.assertEqual([info.file_name for info, _ in results], ['SCAN.PDF'])
+        self.assertAlmostEqual(results[0][1], 0.)
+        self.assertEqual(results[0].source, 'images')
+        self.assertTrue(all(info.file_extension == '.png'
+                            for info, _ in self.service.search('image', mode='images')))
+
+    def test_image_only_pptx_is_searchable_as_document_without_ocr(self):
+        presentation = Presentation()
+        slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+        image = BytesIO()
+        Image.new('RGB', (120, 120), 'blue').save(image, format='PNG')
+        image.seek(0)
+        slide.shapes.add_picture(image, Inches(1), Inches(1), width=Inches(1))
+        presentation.save(self.folder / 'scan.pptx')
+        self.service.analyze(self.folder)
+        self.assertIsNone(self.vector_index.indices['doc'])
+        results = self.service.search('blue image', mode='documents')
+        self.assertEqual([info.file_name for info, _ in results], ['scan.pptx'])
+        self.assertEqual(results[0].source, 'images')
+        self.assertEqual(self.service.search('blue image', mode='images'), [])
+        self.embedder.model.encode.assert_not_called()
 
     def test_image_search_uses_clip_query_and_returns_file_info(self):
         self.make_documents()
         self.service.analyze(self.folder)
         self.embedder.model.encode.reset_mock()
         results = self.service.search('yellow image', mode='images')
-        self.assertEqual({info.file_name for info, score in results}, {'photo.png', 'banana.pptx'})
+        self.assertEqual({info.file_name for info, score in results}, {'photo.png'})
         self.assertTrue(all(abs(score - 1.0) < 1e-6 for info, score in results))
         self.query_encoder.encode_text.assert_called_once_with('yellow image')
         self.embedder.model.encode.assert_not_called()
 
     def test_image_search_deduplicates_chunks_before_limiting_files(self):
         self.make_documents()
+        Image.new('RGB', (12, 12), 'blue').save(self.folder / 'other.png')
         self.service.analyze(self.folder)
         chunk = next(c for c in self.vector_index.chunk_metas['img'] if c['file_name'] == 'photo.png')
         self.vector_index.add_images(
@@ -194,8 +235,10 @@ class ConnectionTests(unittest.TestCase):
         self.assertEqual(len(self.document_encoder.encode_batch.call_args.args[0]), 2)
         self.assertEqual(self.vector_index.indices['doc'].ntotal, 1)
         self.assertEqual(self.vector_index.indices['img'].ntotal, 2)
-        hits = self.service.search('picture', mode='images')
+        self.assertEqual(self.service.search('picture', mode='images'), [])
+        hits = self.service.search('picture', mode='documents')
         self.assertEqual([info.file_name for info, _ in hits], ['pictures.pptx'])
+        self.assertEqual(hits[0].source, 'images')
 
     def test_pdf_embedded_image_uses_document_encoder(self):
         Image.new('RGB', (120, 120), 'blue').save(self.folder / 'scan.pdf', format='PDF')
@@ -204,9 +247,11 @@ class ConnectionTests(unittest.TestCase):
         self.assertEqual(failures, [])
         self.document_encoder.encode_batch.assert_called_once()
         self.assertEqual(self.vector_index.indices['img'].ntotal, 1)
-        self.assertEqual(self.service.search('text', mode='documents'), [])
-        hits = self.service.search('blue image', mode='images')
+        self.assertEqual(self.service.search('blue image', mode='images'), [])
+        hits = self.service.search('blue image', mode='documents')
         self.assertEqual([info.file_name for info, _ in hits], ['scan.pdf'])
+        self.assertEqual(hits[0].source, 'images')
+        self.embedder.model.encode.assert_not_called()
 
     def test_empty_query_and_invalid_mode(self):
         self.assertEqual(self.service.search('   '), [])
@@ -332,9 +377,9 @@ class ConnectionTests(unittest.TestCase):
         self.assertEqual(metadata['text'], 'apple')
         self.assertEqual(metadata['file_name'], 'photo.png')
 
-        results = self.service.search('apple', mode='documents')
-        self.assertEqual(results[0][0].file_name, 'photo.png')
-        self.assertAlmostEqual(results[0][1], 1.0)
+        self.assertEqual(self.service.search('apple', mode='documents'), [])
+        image_results = self.service.search('apple', mode='images')
+        self.assertEqual([info.file_name for info, _ in image_results], ['photo.png'])
 
         results = self.service.search('apple')
         self.assertEqual(results[0].file.file_name, 'photo.png')
@@ -373,6 +418,7 @@ class ConnectionTests(unittest.TestCase):
         results = self.service.search('apple', mode='documents')
         self.assertEqual(results[0][0].file_name, 'scan.pdf')
         self.assertAlmostEqual(results[0][1], 1.0)
+        self.assertEqual(results[0].source, 'documents')
 
     def test_ocr_extracts_pptx_embedded_image(self):
         self.make_documents()
@@ -390,4 +436,4 @@ class ConnectionTests(unittest.TestCase):
         scores = {info.file_name: score for info, score in results}
 
         self.assertAlmostEqual(scores['banana.pptx'], 1.0)
-        self.assertAlmostEqual(scores['photo.png'], 1.0)
+        self.assertNotIn('photo.png', scores)
