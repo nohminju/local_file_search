@@ -54,6 +54,22 @@ class GuiConnectionTests(unittest.TestCase):
             with self.subTest(score=score):
                 self.assertEqual(DocumentSearchApp._format_percent(score), expected)
 
+    def test_image_mode_keeps_previous_percent_scale(self):
+        for score, expected in ((0.15, 0.), (0.235, 50.), (0.32, 100.), (0.9, 100.)):
+            self.assertEqual(DocumentSearchApp._format_percent(score, 'images'), expected)
+
+    def test_document_image_hit_uses_document_mode_percent(self):
+        app = self.make_app()
+        app.active_search_mode = 'documents'
+        app.results_frame = Mock()
+        app.clear_results = Mock()
+        info = SimpleNamespace(file_name='visual.pdf', file_path='/visual.pdf')
+        with patch('gui.window.ctk.CTkFrame'), patch('gui.window.ctk.CTkLabel') as label, \
+             patch('gui.window.ctk.CTkButton'), patch('gui.window.ctk.CTkFont'):
+            DocumentSearchApp.show_results(app, [ScoredFile(info, 0.32, 'images')])
+        texts = [call.kwargs.get('text', '') for call in label.call_args_list]
+        self.assertTrue(any('이미지 일치도 32.0% (원본 0.3200)' in text for text in texts))
+
     def make_app(self):
         app = object.__new__(DocumentSearchApp)
         app.folder = 'documents'
@@ -145,13 +161,14 @@ class GuiConnectionTests(unittest.TestCase):
         app = self.make_app()
         app.results_frame = Mock()
         app.clear_results = Mock()
+        app.active_search_mode = 'images'
         info = SimpleNamespace(file_name='cat.jpg', file_path='/cat.jpg')
         result = SearchResult(info, 0.260748, 'images', None, 0.260748)
         with patch('gui.window.ctk.CTkFrame'), patch('gui.window.ctk.CTkLabel') as label, \
              patch('gui.window.ctk.CTkButton'), patch('gui.window.ctk.CTkFont'):
             DocumentSearchApp.show_results(app, [result])
         texts = [call.kwargs.get('text', '') for call in label.call_args_list]
-        self.assertTrue(any('이미지 일치도 26.1% (원본 0.2607)' in text for text in texts))
+        self.assertTrue(any('이미지 일치도 65.1% (원본 0.2607)' in text for text in texts))
         self.assertFalse(any('0.0759' in text for text in texts))
 
 
@@ -174,6 +191,7 @@ class GuiConnectionTests(unittest.TestCase):
         app = self.make_app()
         app.results_frame = Mock()
         app.clear_results = Mock()
+        app.active_search_mode = 'documents'
         info = SimpleNamespace(file_name='persona.pptx', file_path='/persona.pptx')
         with patch('gui.window.ctk.CTkFrame'), patch('gui.window.ctk.CTkLabel') as label, \
              patch('gui.window.ctk.CTkButton'), patch('gui.window.ctk.CTkFont'):

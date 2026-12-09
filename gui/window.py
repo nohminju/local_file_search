@@ -224,10 +224,10 @@ class DocumentSearchApp(ctk.CTk):
             self.status.configure(text=f'{self.analysis_stage} · {elapsed}초 경과')
         self.after(100, self.poll_messages)
 
-    # 원본 유사도 × 100을 0~100%로 표시. 정확도·확률이 아님
+    # 문서 검색은 원본 × 100, 이미지 검색은 기존 환산식 유지. 정확도·확률이 아님
     @staticmethod
-    def _format_percent(score: float) -> float:
-        percent = score * 100.0
+    def _format_percent(score: float, mode: str = 'documents') -> float:
+        percent = score * 100.0 if mode == 'documents' else (score - 0.15) / (0.32 - 0.15) * 100.0
         return round(min(100.0, max(0.0, percent)), 1)
 
     def show_results(self, results):
@@ -239,7 +239,7 @@ class DocumentSearchApp(ctk.CTk):
             info, score = result
             source = {"documents": "본문", "images": "이미지"}[result.source]
             # 원본 유사도와 환산 표시값을 함께 표시
-            percent = self._format_percent(score)
+            percent = self._format_percent(score, self.active_search_mode)
             path = str(info.file_path)
             card = ctk.CTkFrame(self.results_frame, corner_radius=8)
             card.grid(row=index, column=0, sticky="ew", padx=5, pady=5)
