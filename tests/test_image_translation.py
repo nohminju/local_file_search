@@ -7,7 +7,8 @@ from connection.service import DocumentSearch
 class ImageTranslationTests(unittest.TestCase):
     def make_service(self, translator, document_translator=None):
         index=Mock()
-        index.chunk_metas={'doc':[{}],'img':[{}]}
+        index.chunk_metas={'doc':[{'file_path':'/doc.pdf'}],
+                           'img':[{'file_path':'/photo.jpg'}]}
         index.search_documents.return_value=[]
         index.search_images.return_value=[]
         body=Mock()
@@ -33,6 +34,16 @@ class ImageTranslationTests(unittest.TestCase):
         body.assert_called_once_with('cat')
         service.document_embedder.encode_query.assert_called_once_with('고양이')
         service.query_encoder.encode_text.assert_called_once_with('cat')
+
+    def test_document_visual_search_keeps_existing_image_translation(self):
+        image = Mock(return_value='cat')
+        service = self.make_service(image)
+        service.vector_index.chunk_metas['img'] = [{'file_path':'/scan.pdf'}]
+        service.search('고양이', mode='documents')
+        image.assert_called_once_with('고양이')
+        service.query_encoder.encode_text.assert_called_once_with('cat')
+        # 본문 인코더의 내부 한→영 번역은 별도 부모 인코딩 회귀 테스트로 검증한다.
+        service.document_embedder.encode_query.assert_called_once_with('고양이')
 
     def test_document_translation_failure_or_invalid_result_uses_original(self):
         for translator in (Mock(side_effect=RuntimeError('offline')),

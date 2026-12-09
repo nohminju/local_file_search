@@ -1,29 +1,34 @@
 # 담당 범위
 
-아래는 현재 역할 분담입니다. 파일 전체의 단독 작성자를 뜻하지 않으며, 실제 기여는 Git 이력으로 확인합니다.
+> 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
 
-로컬 기준은 `document-demo-v3`의 `f9a095f`와 후속 통합 변경입니다. 팀원 코드는 FAISS를 분리했고 로컬 통합은 기존 호출부를 연결하고 본문 검색어 처리 경로를 복원했습니다.
+2026-12-08 사용자 확인: `app.py`, `connection/service.py`, `gui/window.py`는 이수아 담당이다. 담당은 파일 전체의 단독 작성자와 다르며 기존 팀원 기여는 Git 이력으로 구분한다. 이번 수정의 상세 내용·이유·테스트는 [팀 공유 문서](TEAM_CHANGE_SUMMARY_2026-12-08.md)를 따른다.
 
-| 담당자 | 파일·영역 | 역할 |
+| 담당자 | 파일·영역 | 현재 책임 |
 |---|---|---|
-| 이수아 | `app.py`, `connection/service.py` | 모듈 생성·모델 공유, 분석·검색 연결, 경로와 DB ID 연결, 파일별 중복 제거·결과 수 제한·읽기 실패 반환 |
-| 김하은 | `file_loader/document_loader.py` | 지원 파일 수집, PDF·PPTX 본문·내부 이미지와 일반 이미지 읽기, 청크 반환 |
-| 윤소영 | `similarity/document_embedder.py`, `query_encoder/text_encoder.py` | 원본 텍스트 임베딩 모듈 담당. 현재 본문은 통합 보완한 SentenceDocumentEmbedder, 이미지 검색어는 KoreanTextEncoder 사용 |
-| 임현서 | `file_encoder/image_encoder.py`, `file_encoder/document_encoder.py` | 일반 이미지와 문서에서 추출한 이미지 인코딩 |
-| 노민주 | `database/db_info.py`, `database/manager.py`, `database/document_faiss.py`, `database/image_faiss.py` | 파일 자료형, SQLite, 문서·이미지별 FAISS 인덱스 |
-| 공동 | `gui/window.py` | 폴더 선택, 분석·검색 요청, 작업 상태·결과 표시, 파일 열기 |
+| 이수아 | `app.py`, `connection/service.py`, `gui/window.py` | 모델 조립·공유, 분석/검색 연결, 증분 분석 연결, 파일/DB ID 연결, GUI 요청·진행·결과 표시 |
+| 김하은 | `file_loader/document_loader.py`, 기존 `connection/translator.py` | 파일 수집·본문/내부 이미지 읽기, DeepL 번역 구현 |
+| 윤소영 | `similarity/document_embedder.py`, `query_encoder/text_encoder.py` | 기존 청크 임베딩·검색어 번역/인코딩 구현 |
+| 임현서 | `file_encoder/image_encoder.py`, `file_encoder/document_encoder.py` | 이미지와 문서 내부 이미지 인코딩 |
+| 노민주 | `database/db_info.py`, `database/manager.py`, `database/document_faiss.py`, `database/image_faiss.py` | 파일 자료형·SQLite·본문/이미지 FAISS |
+| 사용자 요청에 따른 AI 통합 코드 | `connection/analysis_cache.py`, `connection/text_preparation.py`, `connection/sentence_document_embedder.py`, 연결 테스트·문서 | 폴더별 저장/복원, 모델 길이 분할, 별도 본문 모델 연결. 신규 캐시와 기존 어댑터를 구분 |
 
-테스트·문서는 담당별 검증과 설명을 담습니다. 이수아는 전체 연결 검증과 통합 활동 기록을 정리합니다. `study/`는 Git에서 제외하는 로컬 공부 자료입니다.
+## 후속 final 최초 분석 최적화
 
-## 공동 수정과 현재 연결
+사용자 요청으로 final 폴더와 같은 이름의 개인 브랜치에서 작업한다. 사용자 담당 connection/service.py에 분석 1회 내 동일 이미지 벡터 재사용을 추가했다. 픽셀·EXIF·인코더를 구분하고 파일·페이지·OCR 연결은 보존한다. 번역·팀원 로더/인코더/DB 구현은 수정하지 않았다. [파일별 변경·실제 모델 비교](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md)를 참고한다.
 
-- app.py는 본문용 SentenceDocumentEmbedder(ko-sroberta, 768차원)와 이미지용 OpenCLIP(512차원)을 생성합니다. 본문 검색어는 전자의 encode_query(), 이미지 검색어는 KoreanTextEncoder.encode_text()를 사용합니다.
-- 일반 사진과 문서 내부 그림은 같은 ImageEncoder를 사용합니다. DocumentEncoder는 그림 전달용 래퍼이며 PDF/PPTX의 글은 DocumentLoader가 별도로 추출합니다.
-- connection/text_preparation.py는 추출 본문만 126토큰·32토큰 겹침으로 나눕니다. 파일명은 임베딩하지 않습니다.
-- 서비스는 일반 이미지에 이미지 점수만, PDF/PPTX에 본문·이미지 중 높은 원본 점수를 적용합니다. 하한·합산·RRF·재정렬 모델은 쓰지 않습니다. 통합 결과는 내용 해시로 묶고 점수 동점은 경로로 정합니다.
-- GUI는 통합검색·이미지 검색·본문 검색을 선택하며 콘솔은 기본 통합검색입니다. DocumentEmbedder.search()와 FAISS의 compare_raw_scores()는 앱 검색에서 호출하지 않습니다. 게시 직전 보존 병합한 팀원 0bf2242에서 미사용 search_combined()는 제거됐습니다. 최신 FAISS 개별 검색은 min_score 인자가 없습니다.
-- SQLite는 임시 DB이고 FAISS는 메모리 인덱스입니다. save/load 함수는 앱에 연결하지 않았습니다. 연결하려면 파일 정보·벡터·경로별 DB ID를 함께 복원해야 합니다.
-- 현재 본문 모델·분할·연결·테스트의 추가 보완은 사용자 요청에 따른 AI 통합 작업입니다. 원본 팀원 모듈 작성과 구분합니다. [최신 검색 기준](SEARCH_BEHAVIOR.md), [2026-11-16~20 기여와 통합 문제](INTEGRATION_NOTES_2026-11-20.md)를 참고하세요.
+## 현재 연결과 수정 경계
+
+- app.py가 ko-sroberta(768차원)와 OpenCLIP(512차원)을 조립한다. 본문 검색어는 기존 임베더의 한→영 번역을 거치고, 이미지 검색어는 서비스가 기존 번역기를 거쳐 인코딩한다.
+- 일반 사진과 문서 내부 그림은 공유 ImageEncoder를 사용하며 DocumentEncoder는 문서 그림을 전달한다. PDF/PPTX 본문은 로더가 별도로 추출한다.
+- text_preparation.py는 본문과 OCR 텍스트를 모델 길이에 맞춰 나눈다(현재 유효 126토큰, 겹침 32). 파일명은 임베딩하지 않는다.
+- GUI는 문서/이미지 두 모드다. 문서 검색은 PDF/PPTX의 본문·OCR·내부 이미지 최고 원본 점수, 이미지 검색은 이미지 파일의 시각 점수를 사용한다. 서비스·콘솔 통합검색은 전체 지원 파일의 본문/OCR/이미지 최고 점수와 내용 해시 중복 제거를 유지한다.
+- 저장 결과가 같은 파일은 추출·모델 분석 없이 재사용한다. 매 실행 SQLite·메모리 FAISS는 현재 파일과 새 DB 번호로 구성한다. 기존 팀원 FAISS save/load를 앱에 연결한 방식이 아니다.
+- 번역기·본문/이미지 엔진·로더·DB 구현은 이번 v4 수정에 포함하지 않았다. 사용자 담당 3개 파일과 신규 캐시·테스트·문서를 중심으로 변경했다.
+
+## 원본 기여와 11월 통합 기록
+
+아래는 과거 기여·수신 내역이다. 당시 표현을 현재 v4 동작이나 이번 변경 범위로 해석하지 않는다.
 
 ## 원본 기여 참고
 
@@ -39,7 +44,7 @@
 
 팀원 DocumentEmbedder가 청크 처리와 검색어 한→영 번역을 담당합니다. SentenceDocumentEmbedder는 모델 생성과 `_encode()`를 구현해 같은 검색어 처리 흐름에서 ko-sroberta를 사용합니다.
 
-## 현재 통합 코드의 책임
+## 11월 통합 당시 코드의 책임 (이력)
 
 - `app.py`는 모델·인덱스를 조립하고 이미지 경로에 한→영 번역기를 전달합니다.
 - `connection/service.py`는 본문 검색어를 임베더에 전달하고 이미지 검색어는 번역 후 이미지 검색 인코더에 전달합니다.
@@ -50,7 +55,7 @@
 과거 팀원 코드 복원과 번역기 연결 과정은 [활동 기록](ACTIVITY_LOG.md)에 보존했습니다.
 
 
-## 이번 main 수신 변경 — 3610720 → fc2a48d
+## 11월 main 수신 변경 (이력) — 3610720 → fc2a48d
 
 | 담당·파일 | main에서 받은 변경 |
 |---|---|
@@ -63,7 +68,7 @@
 
 FAISS save/load는 기존 기능입니다. GUI 환산식·DeepL 번역기·FAISS 알고리즘은 수신한 팀원 구현을 유지했습니다. 표의 작성자는 이번 Git 커밋 기준이며 파일 전체의 단독 작성자를 뜻하지 않습니다.
 
-## 이번 로컬 통합 수정 — fc2a48d 대비
+## 11월 로컬 통합 수정 (이력) — fc2a48d 대비
 
 | 파일·영역 | 로컬 통합 시 수정 |
 |---|---|

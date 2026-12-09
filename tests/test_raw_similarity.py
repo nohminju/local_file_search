@@ -13,7 +13,7 @@ class RawSimilarityTests(unittest.TestCase):
         return SimpleNamespace(file_id=i,file_path=path,file_name=path,file_hash=hash)
 
     def search(self,docs,images,top_k=5):
-        self.service.search=Mock(side_effect=[docs,images])
+        self.service._search_channel=Mock(side_effect=[docs,images])
         return self.service.search_hybrid('query',top_k=top_k)
 
     def test_image_files_can_use_ocr_score(self):
@@ -109,14 +109,14 @@ class RawSimilarityTests(unittest.TestCase):
         self.service.file_ids={str(i):i for i in range(20)}
         a=self.file(1,'/a.pdf')
         self.search([(a,0.5)],[],top_k=2)
-        self.assertTrue(all(call.kwargs['top_k']==20 for call in self.service.search.call_args_list))
+        self.assertTrue(all(call.args[1]==20 for call in self.service._search_channel.call_args_list))
 
     def test_missing_hash_does_not_merge_unrelated_files(self):
         a,b=self.file(1,'/a.pdf'),self.file(2,'/b.pdf')
         self.assertEqual(len(self.search([(a,0.5),(b,0.4)],[])),2)
 
     def test_empty_query_and_invalid_limit_do_not_search(self):
-        self.service.search=Mock()
+        self.service._search_channel=Mock()
         self.assertEqual(self.service.search_hybrid(' '),[])
         self.assertEqual(self.service.search_hybrid('q',top_k=0),[])
-        self.service.search.assert_not_called()
+        self.service._search_channel.assert_not_called()

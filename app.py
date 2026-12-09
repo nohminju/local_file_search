@@ -1,6 +1,7 @@
 """실제 팀원 로더·인코더·DB를 조립하여 실행한다."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import sys
 import open_clip
 
 from file_loader.document_loader import DocumentLoader
@@ -14,9 +15,12 @@ from connection.service import DocumentSearch
 from connection.text_preparation import DocumentTextPreparer
 from file_encoder.ocr_extractor import OCRExtractor
 from connection.translator import translate_ko_to_en
+from connection.analysis_cache import AnalysisCache, build_cache_profile
 
 
-def build_service():
+def build_service(*, enable_ocr=False, progress=None, cache_dir=None):
+    report = progress or (lambda message: None)
+    report('이미지 검색 모델 준비 중 (첫 실행은 다운로드가 필요합니다)')
     model_name = 'xlm-roberta-base-ViT-B-32'
     pretrained = 'laion5b_s13b_b90k'
     image_encoder = ImageEncoder(model_name=model_name, pretrained=pretrained)
@@ -25,12 +29,36 @@ def build_service():
         model=image_encoder.model,
         tokenizer=open_clip.get_tokenizer(model_name),
     )
+    report('본문 검색 모델 준비 중 (첫 실행은 다운로드가 필요합니다)')
     document_embedder = SentenceDocumentEmbedder()
     text_preparer = DocumentTextPreparer(document_embedder.model.tokenizer,
                                          document_embedder.model.max_seq_length)
 
-    # OCR 모델 생성
-    ocr_extractor = OCRExtractor()
+    # CPU에서 오래 걸리는 OCR은 화면에서 선택한 경우에만 준비한다.
+    ocr_extractor = None
+    if enable_ocr:
+        report('OCR 모델 준비 중 (첫 실행은 다운로드가 필요합니다)')
+        ocr_extractor = OCRExtractor()
+
+    from huggingface_hub.constants import HF_HUB_CACHE
+    root = Path(__file__).resolve().parent
+    model_directories = [Path(HF_HUB_CACHE) / name for name in (
+        'models--jhgan--ko-sroberta-multitask',
+        'models--laion--CLIP-ViT-B-32-xlm-roberta-base-laion5B-s13B-b90k',
+        'models--xlm-roberta-base',
+    )]
+    if enable_ocr:
+        storage = ocr_extractor.reader.model_storage_directory
+        if isinstance(storage, (str, Path)):
+            model_directories.append(Path(storage))
+    max_length = document_embedder.model.max_seq_length
+    settings = dict(image_model=model_name, image_weights=pretrained,
+                    body_model='jhgan/ko-sroberta-multitask',
+                    max_seq_length=max_length if isinstance(max_length, int) else None,
+                    overlap=32, ocr=enable_ocr, ocr_languages=['ko', 'en'],
+                    ocr_min_confidence=0.3, doc_dim=768, img_dim=512)
+    analysis_cache = AnalysisCache(cache_dir if cache_dir is not None else root / '.analysis-cache',
+                                   build_cache_profile(root, settings, model_directories))
 
     session = TemporaryDirectory(prefix='document-search-')
     repository = Repository(str(Path(session.name) / 'document_metadata.db'))
@@ -39,7 +67,8 @@ def build_service():
                              FaissManager(doc_dim=768, img_dim=512),
                              text_preparer=text_preparer,
                              ocr_extractor=ocr_extractor,
-                             image_query_translator=translate_ko_to_en)
+                             image_query_translator=translate_ko_to_en,
+                             analysis_cache=analysis_cache)
     service.session_directory = session
     return service
 
@@ -49,7 +78,7 @@ def main():
     if not Path(folder).is_dir():
         raise ValueError('존재하는 폴더를 입력하세요.')
     print('실제 모델 준비·분석 중입니다. 첫 실행은 모델 다운로드가 필요할 수 있습니다.')
-    service = build_service()
+    service = build_service(enable_ocr='--ocr' in sys.argv, progress=print)
     documents, failures = service.analyze(folder)
     print(f'저장 {len(documents)}개 / 읽기 실패 {len(failures)}개')
     for path, reason in failures:
@@ -68,7 +97,6 @@ def main():
 
 
 if __name__ == '__main__':
-    import sys
     if '--gui' in sys.argv:
         from gui.window import DocumentSearchApp
         DocumentSearchApp(build_service).mainloop()
