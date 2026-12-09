@@ -1,7 +1,5 @@
 # 팀 공유: v4 검색 연결·증분 분석 변경
 
-> 2026-12-09 후속: [본문 FP32 CPU 최적화·동일 조건 실모델 비교](BODY_EMBEDDING_OPTIMIZATION_2026-12-09.md). 번역과 문서 내부 이미지 분석은 유지한다. 아래 이전 날짜의 측정은 당시 이력으로 보존한다.
-
 > 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
 
 > 후속 final 작업: [최초 분석 최적화 보고서](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md)에 현재 폴더·브랜치와 최신 146개 회귀, 실제 전체 124개 전후 비교를 기록했다. 아래 v4 당시 측정·검색 점수는 보존한 이력이다.
@@ -27,9 +25,9 @@
 | `connection/analysis_cache.py` (신규) | 폴더별 NPZ 벡터+JSON 메타데이터, 유효성 검사, 임시 파일 완성 후 원자적 교체. 원본 픽셀·이전 DB 번호 제외. 이번 정리에서 Python AST 해시로 주석·서식·docstring 변경을 프로필에서 제외 | 실행별 DB ID 오연결·저장 실패·손상 데이터 재사용 방지. 실제 코드/설정/모델 변경 시 재분석 유지 |
 | `.gitignore` | `.analysis-cache/` 제외 | 로컬 분석 데이터·대용량 캐시를 코드 공유에서 제외 |
 
-### 12월 8일 정리 당시 수정하지 않은 파일
+### 수정하지 않은 팀원 엔진 파일
 
-`connection/translator.py`, `similarity/document_embedder.py`, `connection/sentence_document_embedder.py`, `query_encoder/text_encoder.py`, `file_encoder/image_encoder.py`, `file_encoder/document_encoder.py`, `file_encoder/ocr_extractor.py`는 이전 실행 및 이번 정리의 SHA-256 대조 대상이다. 12월 8일 정리 당시에는 이 파일들의 구현을 변경하지 않았다. 12월 9일 후속에서는 기존 AI 통합 어댑터 `connection/sentence_document_embedder.py`를 FP32 CPU 실행 선택에 맞게 수정했다. 원본 팀원 번역·부모 임베더·검색어/이미지/문서/OCR 엔진은 유지한다. `file_loader/document_loader.py`와 `database/` 구현도 이번 변경에 포함하지 않았다.
+`connection/translator.py`, `similarity/document_embedder.py`, `connection/sentence_document_embedder.py`, `query_encoder/text_encoder.py`, `file_encoder/image_encoder.py`, `file_encoder/document_encoder.py`, `file_encoder/ocr_extractor.py`는 이전 실행 및 이번 정리의 SHA-256 대조 대상이다. 이 파일들의 구현을 변경하지 않았다. `file_loader/document_loader.py`와 `database/` 구현도 이번 변경에 포함하지 않았다.
 
 4분할 `encode_with_crops()`는 실제 분석 경로에서 호출하지 않는다. 팀원 API는 남겨 두었고, 미사용 함수를 지운 것을 분석 속도 개선이라고 설명하지 않는다.
 

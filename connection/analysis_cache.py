@@ -42,15 +42,13 @@ def build_cache_profile(root, settings, model_directories=()):
     sources = [
         'app.py', 'connection/service.py', 'connection/analysis_cache.py',
         'connection/text_preparation.py', 'connection/sentence_document_embedder.py',
-        'connection/onnx_body.py',
         'similarity/document_embedder.py', 'file_loader/document_loader.py',
         'file_encoder/image_encoder.py', 'file_encoder/document_encoder.py',
         'file_encoder/ocr_extractor.py',
     ]
     packages = {}
     for package in ('numpy', 'torch', 'open_clip_torch', 'sentence-transformers',
-                    'transformers', 'pypdf', 'python-pptx', 'Pillow', 'easyocr',
-                    'onnx', 'onnxruntime'):
+                    'transformers', 'pypdf', 'python-pptx', 'Pillow', 'easyocr'):
         try:
             packages[package] = version(package)
         except PackageNotFoundError:

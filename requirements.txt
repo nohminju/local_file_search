@@ -10,9 +10,6 @@ pypdf
 python-pptx
 Pillow
 sentence-transformers>=3,<7
-# 본문 FP32 CPU 그래프 변환·추론. 기존 Transformers 버전을 교체하지 않는다.
-onnx>=1.16,<2
-onnxruntime>=1.18,<2
 customtkinter>=5.2,<6
 faiss-cpu
 deepl>=1.18,<2

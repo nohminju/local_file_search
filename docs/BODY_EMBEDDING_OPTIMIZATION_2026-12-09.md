@@ -1,5 +1,7 @@
 # 본문 임베딩 FP32 CPU 최적화와 실제 모델 비교
 
+> 2026-12-09 되돌림: 사용자 요청으로 본문 ONNX 실행을 제거하고 `8c47536`의 PyTorch 본문 처리로 복원했다. 아래는 적용 당시 측정 이력이며 현재 실행 방식이 아니다. 기존 사용자 수정은 보존했다.
+
 2026-12-09(KST). 작업 폴더·브랜치: `document-search-demo-final`.
 기준 A는 `8c47536`의 제품 코드, B는 이번 본문 추론 변경이다. 두 버전 모두 기존 이미지 중복 추론 제거를 포함한다.
 
@@ -97,7 +99,8 @@
 | `connection/onnx_body.py` | 같은 FP32 모델 내보내기·정확 GELU 기반 그래프 융합·그래프 저장/재사용·기존 길이 정렬/배치/순서 복원 |
 | `app.py` | 실제 백엔드 준비 완료 안내와 파일 분석 캐시 프로필 반영 |
 | `connection/analysis_cache.py` | 새 본문 실행 코드와 ONNX/Runtime 버전을 프로필에 포함해 다른 실행 방식의 캐시 혼용 방지 |
-| `requirements.txt` | ONNX/ONNX Runtime 추가. Transformers·모델 가중치는 교체하지 않음 |
+| `requirements.txt` | ONNX/ONNX Runtime 추가. Tran
+sformers·모델 가중치는 교체하지 않음 |
 | `tests/test_onnx_body.py` | 번역 유지·실패 대체·CUDA/주입 모델·순서 복원·그래프 가중치 판정·변환 실패 원자성·캐시 구분 검사 |
 | `tests/test_shared_text_encoder.py`, `tests/test_analysis_progress.py` | 실제 백엔드 문자열에 맞게 기존 팩터리 테스트 대역 설정 |
 | `tests/benchmark_body_analysis.py`, `tests/validate_body_analysis.py` | 기본 회귀와 분리한 수동 실모델 반복 측정·벡터/검색/입력 대조 도구 |

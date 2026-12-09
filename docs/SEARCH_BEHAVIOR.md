@@ -1,16 +1,14 @@
 # 현재 검색 동작과 검증
 
-> 2026-12-09 후속: [본문 FP32 CPU 최적화·동일 조건 실모델 비교](BODY_EMBEDDING_OPTIMIZATION_2026-12-09.md). 번역과 문서 내부 이미지 분석은 유지한다. 아래 이전 날짜의 측정은 당시 이력으로 보존한다.
-
 > 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
 
 2026-12-08 후속: 현재 작업은 document-search-demo-final 폴더·브랜치에서 수행한다. [최초 분석 전후 실측](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md)에 이미지 중복 추론 재사용·146개 회귀·실제 124개 비교를 기록했다. 아래 v4 수치와 11월 기록은 이력이다.
 
-현재 기준: 2026-12-09, final 본문 FP32 CPU 최적화. 아래 v4/11월 측정은 역사 기록이다. [파일별 변경·테스트·과설계 점검](TEAM_CHANGE_SUMMARY_2026-12-08.md), [실제 증분 검증](REAL_INCREMENTAL_VALIDATION_2026-12-08.md), [이슈 원인과 개선안](ISSUE_ANALYSIS_LOADING_2026-12-08.md).
+현재 기준: 2026-12-08, v4 HEAD `9cb7df9`와 로컬 통합 변경. [파일별 변경·테스트·과설계 점검](TEAM_CHANGE_SUMMARY_2026-12-08.md), [실제 증분 검증](REAL_INCREMENTAL_VALIDATION_2026-12-08.md), [이슈 원인과 개선안](ISSUE_ANALYSIS_LOADING_2026-12-08.md).
 
 ## 분석 흐름
 
-1. GUI 작업 스레드가 app.build_service로 본문용 ko-sroberta와 이미지용 OpenCLIP, 임시 SQLite·메모리 FAISS를 준비한다. 이미지와 이미지 검색어 모델은 공유한다. 본문은 같은 FP32 가중치·풀링·정규화를 CPU ONNX Runtime으로 실행한다. CUDA·주입 모델·ONNX 준비 실패 시 PyTorch를 사용하며 실제 백엔드는 캐시 프로필로 구분한다. 변환 그래프는 `.models/body-onnx/`에 가중치·설정·버전별로 저장한다. OCR 기본값은 꺼짐이며 선택하면 모델을 준비한다.
+1. GUI 작업 스레드가 app.build_service로 본문용 ko-sroberta와 이미지용 OpenCLIP, 임시 SQLite·메모리 FAISS를 준비한다. 이미지와 이미지 검색어 모델은 공유한다. OCR 기본값은 꺼짐이며 선택하면 모델을 준비한다.
 2. 하위 폴더까지 PDF/PPTX/JPG/JPEG/PNG/WEBP를 수집하고 파일 전체 내용 SHA-256을 확인한다. `.analysis-cache/`의 폴더별 결과와 내용이 같으면 재사용한다.
 3. 새 파일·변경 파일만 본문·내부 이미지·일반 이미지를 추출한다. 본문과 선택한 OCR 텍스트는 현재 모델 입력 길이 128에서 특수 토큰을 뺀 126토큰·32토큰 겹침으로 나눈다. 새로 분석하는 동일 본문은 한 번 인코딩하되 파일·페이지 연결은 유지한다. 같은 픽셀·크기·모드·EXIF의 이미지는 인코더별로 이번 분석 내에서 한 번 인코딩하고 모든 파일·페이지에 연결한다. OCR은 선택한 경우 각 청크에 기존대로 실행한다.
 4. 본문 768차원·이미지 512차원 벡터와 청크 정보를 저장한다. 검색 메타데이터와 캐시에 원본 이미지 픽셀을 붙잡지 않는다. 삭제 파일은 인덱스·저장 결과에서 제외하고 현재 파일에 새 DB 번호를 연결한다.
