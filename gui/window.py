@@ -156,7 +156,23 @@ class DocumentSearchApp(ctk.CTk):
 
     def analyze_job(self, folder, enable_ocr=False):
         service = self.service_factory(enable_ocr=enable_ocr, progress=self.report_progress)
-        documents, failures = service.analyze(folder, progress=self.report_progress)
+        embedder = getattr(service, 'document_embedder', None)
+        register = getattr(getattr(embedder, 'model', None), 'register_forward_hook', None)
+        completed = 0
+
+        def body_progress(_model, _inputs, output):
+            nonlocal completed
+            completed += len(output['sentence_embedding'])
+            total = len(embedder.chunks)
+            self.report_progress(f'본문 {min(completed, total)}/{total}개 분석 중')
+
+        # 분석 중인 본문 배치만 집계. 모델 출력과 파일 분석 캐시는 변경하지 않음.
+        handle = register(body_progress) if callable(register) else None
+        try:
+            documents, failures = service.analyze(folder, progress=self.report_progress)
+        finally:
+            if handle is not None:
+                handle.remove()
         return service, documents, failures
 
     def search(self):
@@ -208,10 +224,10 @@ class DocumentSearchApp(ctk.CTk):
             self.status.configure(text=f'{self.analysis_stage} · {elapsed}초 경과')
         self.after(100, self.poll_messages)
 
-    # 원본 0.15~0.32를 0~100%로 환산한 표시값. 정확도·확률이 아님
+    # 원본 유사도 × 100을 0~100%로 표시. 정확도·확률이 아님
     @staticmethod
-    def _format_percent(score: float, min_val: float = 0.15, max_val: float = 0.32) -> float:
-        percent = (score - min_val) / (max_val - min_val) * 100.0
+    def _format_percent(score: float) -> float:
+        percent = score * 100.0
         return round(min(100.0, max(0.0, percent)), 1)
 
     def show_results(self, results):

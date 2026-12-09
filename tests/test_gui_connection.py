@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import queue
 import unittest
 from unittest.mock import Mock, patch
+import torch
 
 from connection.service import SearchResult, ScoredFile
 
@@ -10,8 +11,46 @@ from gui.window import DocumentSearchApp
 
 
 class GuiConnectionTests(unittest.TestCase):
+    def test_body_batch_progress_stops_before_search(self):
+        class BodyModel(torch.nn.Module):
+            def forward(self, values):
+                return {'sentence_embedding': values}
+        model = BodyModel()
+        service = SimpleNamespace(document_embedder=SimpleNamespace(model=model, chunks=[1, 2, 3]))
+        def analyze(folder, progress):
+            model(torch.zeros((2, 2)))
+            model(torch.zeros((1, 2)))
+            return [1], []
+        service.analyze = analyze
+        app = self.make_app()
+        app.service_factory.return_value = service
+        self.assertEqual(app.analyze_job('documents'), (service, [1], []))
+        messages = []
+        while not app.messages.empty():
+            messages.append(app.messages.get_nowait()[1])
+        self.assertEqual(messages, ['본문 2/3개 분석 중', '본문 3/3개 분석 중'])
+        self.assertFalse(model._forward_hooks)
+        model(torch.ones((1, 2)))
+        self.assertTrue(app.messages.empty())
+
+    def test_failed_body_analysis_removes_progress_hook(self):
+        class BodyModel(torch.nn.Module):
+            def forward(self, values):
+                return {'sentence_embedding': values}
+        model = BodyModel()
+        service = SimpleNamespace(document_embedder=SimpleNamespace(model=model, chunks=[1]))
+        def analyze(folder, progress):
+            model(torch.zeros((1, 2)))
+            raise RuntimeError('failed')
+        service.analyze = analyze
+        app = self.make_app()
+        app.service_factory.return_value = service
+        with self.assertRaisesRegex(RuntimeError, 'failed'):
+            app.analyze_job('documents')
+        self.assertFalse(model._forward_hooks)
+
     def test_display_percent_clamps_without_changing_raw_score(self):
-        for score, expected in ((-0.1, 0.), (0.15, 0.), (0.235, 50.), (0.32, 100.), (0.9, 100.)):
+        for score, expected in ((-0.1, 0.), (0., 0.), (0.15, 15.), (0.235, 23.5), (0.32, 32.), (0.9, 90.), (1.01, 100.)):
             with self.subTest(score=score):
                 self.assertEqual(DocumentSearchApp._format_percent(score), expected)
 
@@ -112,7 +151,7 @@ class GuiConnectionTests(unittest.TestCase):
              patch('gui.window.ctk.CTkButton'), patch('gui.window.ctk.CTkFont'):
             DocumentSearchApp.show_results(app, [result])
         texts = [call.kwargs.get('text', '') for call in label.call_args_list]
-        self.assertTrue(any('이미지 일치도 65.1% (원본 0.2607)' in text for text in texts))
+        self.assertTrue(any('이미지 일치도 26.1% (원본 0.2607)' in text for text in texts))
         self.assertFalse(any('0.0759' in text for text in texts))
 
 
@@ -141,7 +180,7 @@ class GuiConnectionTests(unittest.TestCase):
             DocumentSearchApp.show_results(app, [ScoredFile(info, 0.9, 'documents')])
         texts = [call.kwargs.get('text', '') for call in label.call_args_list]
         self.assertIn('persona.pptx', texts)
-        self.assertTrue(any('본문 일치도 100.0% (원본 0.9000)' in text for text in texts))
+        self.assertTrue(any('본문 일치도 90.0% (원본 0.9000)' in text for text in texts))
         self.assertFalse(any('파일명 유사도' in text or '재정렬' in text for text in texts))
 
     def test_busy_state_disables_mode_switch(self):
