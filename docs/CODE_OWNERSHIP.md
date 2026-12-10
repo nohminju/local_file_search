@@ -1,34 +1,28 @@
 # 담당 범위
 
-> 최신 정정·재검증: [CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md](CONTROLLED_ANALYSIS_VALIDATION_2026-12-08.md). 624초/635초와 단회 30.9%만으로 속도 개선을 확정하지 않는다. 아래 과거 실측은 이력이며 현재 판단은 공통조건 반복 결과를 따른다.
+현재 연결 기준: 2026-12-09. 사용자 확인상 `app.py`, `connection/service.py`, `gui/window.py`는 이수아 담당이다. 담당은 파일 전체의 단독 작성자가 아니며 원본 기여는 Git 이력으로 구분한다.
 
-2026-12-08 사용자 확인: `app.py`, `connection/service.py`, `gui/window.py`는 이수아 담당이다. 담당은 파일 전체의 단독 작성자와 다르며 기존 팀원 기여는 Git 이력으로 구분한다. 이번 수정의 상세 내용·이유·테스트는 [팀 공유 문서](TEAM_CHANGE_SUMMARY_2026-12-08.md)를 따른다.
-
-| 담당자 | 파일·영역 | 현재 책임 |
+| 담당·출처 | 파일·영역 | 역할 |
 |---|---|---|
-| 이수아 | `app.py`, `connection/service.py`, `gui/window.py` | 모델 조립·공유, 분석/검색 연결, 증분 분석 연결, 파일/DB ID 연결, GUI 요청·진행·결과 표시 |
-| 김하은 | `file_loader/document_loader.py`, 기존 `connection/translator.py` | 파일 수집·본문/내부 이미지 읽기, DeepL 번역 구현 |
-| 윤소영 | `similarity/document_embedder.py`, `query_encoder/text_encoder.py` | 기존 청크 임베딩·검색어 번역/인코딩 구현 |
-| 임현서 | `file_encoder/image_encoder.py`, `file_encoder/document_encoder.py` | 이미지와 문서 내부 이미지 인코딩 |
-| 노민주 | `database/db_info.py`, `database/manager.py`, `database/document_faiss.py`, `database/image_faiss.py` | 파일 자료형·SQLite·본문/이미지 FAISS |
-| 사용자 요청에 따른 AI 통합 코드 | `connection/analysis_cache.py`, `connection/text_preparation.py`, `connection/sentence_document_embedder.py`, 연결 테스트·문서 | 폴더별 저장/복원, 모델 길이 분할, 별도 본문 모델 연결. 신규 캐시와 기존 어댑터를 구분 |
+| 이수아 | `app.py`, `connection/service.py`, `gui/window.py` | 모델 조립·분석/검색 연결·변경 파일 처리·화면 표시 |
+| 김하은 | `file_loader/document_loader.py`, 기존 `connection/translator.py` | 수집·본문/이미지 추출·DeepL 번역 |
+| 윤소영 | `similarity/document_embedder.py`, `query_encoder/text_encoder.py` | 기존 청크 처리·검색어 번역/인코딩 |
+| 임현서 | `file_encoder/image_encoder.py`, `file_encoder/document_encoder.py` | 일반 이미지·문서 내부 이미지 인코딩 |
+| 노민주 | `database/db_info.py`, `database/manager.py`, `database/document_faiss.py`, `database/image_faiss.py` | 파일 자료형·SQLite·FAISS |
+| 사용자 요청에 따른 AI 통합 | `connection/analysis_cache.py`, `connection/text_preparation.py`, `connection/sentence_document_embedder.py`, `connection/intel_gpu_body.py`, 연결 테스트·문서 | 저장/복원·분할·본문 모델/GPU 연결·검증 |
 
-## 후속 final 최초 분석 최적화
+## 최근 변경의 경계
 
-사용자 요청으로 final 폴더와 같은 이름의 개인 브랜치에서 작업한다. 사용자 담당 connection/service.py에 분석 1회 내 동일 이미지 벡터 재사용을 추가했다. 픽셀·EXIF·인코더를 구분하고 파일·페이지·OCR 연결은 보존한다. 번역·팀원 로더/인코더/DB 구현은 수정하지 않았다. [파일별 변경·실제 모델 비교](FIRST_ANALYSIS_OPTIMIZATION_2026-12-08.md)를 참고한다.
+- 파일별 저장/복원과 분석 중 이미지 벡터 재사용은 통합 서비스 변경이다. 내부 이미지 분석은 유지한다.
+- GPU 변경은 본문 어댑터·새 GPU 어댑터·앱 조립·캐시 판정·요구 패키지·테스트에 적용했다. 팀원 번역기·본문 부모 클래스·이미지/OCR 엔진·로더·DB는 이 GPU 작업에서 수정하지 않았다.
+- GUI 일치도 수식은 문서 검색만 변경하고 이미지 검색은 유지했다.
+- 본문 어댑터가 `encode_query()`를 재정의해 검색어 원문을 사용한다. 이미지 검색어의 한→영 번역과 팀원 부모 클래스는 유지한다. 아래 11월 이력의 번역 설명은 당시 동작이다.
+- 최신 파일별 변경·이유·검증은 [GPU 보고서](INTEL_GPU_BODY_2026-12-09.md), 실행 흐름은 [README](../README.md)·[검색 동작](SEARCH_BEHAVIOR.md)을 따른다.
 
-## 현재 연결과 수정 경계
+사용자 판단·AI 작업·테스트·커밋 시점은 [활동 기록](ACTIVITY_LOG.md)에 구분한다.
 
-- app.py가 ko-sroberta(768차원)와 OpenCLIP(512차원)을 조립한다. 본문 검색어는 기존 임베더의 한→영 번역을 거치고, 이미지 검색어는 서비스가 기존 번역기를 거쳐 인코딩한다.
-- 일반 사진과 문서 내부 그림은 공유 ImageEncoder를 사용하며 DocumentEncoder는 문서 그림을 전달한다. PDF/PPTX 본문은 로더가 별도로 추출한다.
-- text_preparation.py는 본문과 OCR 텍스트를 모델 길이에 맞춰 나눈다(현재 유효 126토큰, 겹침 32). 파일명은 임베딩하지 않는다.
-- GUI는 문서/이미지 두 모드다. 문서 검색은 PDF/PPTX의 본문·OCR·내부 이미지 최고 원본 점수, 이미지 검색은 이미지 파일의 시각 점수를 사용한다. 서비스·콘솔 통합검색은 전체 지원 파일의 본문/OCR/이미지 최고 점수와 내용 해시 중복 제거를 유지한다.
-- 저장 결과가 같은 파일은 추출·모델 분석 없이 재사용한다. 매 실행 SQLite·메모리 FAISS는 현재 파일과 새 DB 번호로 구성한다. 기존 팀원 FAISS save/load를 앱에 연결한 방식이 아니다.
-- 번역기·본문/이미지 엔진·로더·DB 구현은 이번 v4 수정에 포함하지 않았다. 사용자 담당 3개 파일과 신규 캐시·테스트·문서를 중심으로 변경했다.
-
-## 원본 기여와 11월 통합 기록
-
-아래는 과거 기여·수신 내역이다. 당시 표현을 현재 v4 동작이나 이번 변경 범위로 해석하지 않는다.
+<details>
+<summary>원본 기여·11월 통합 이력 펼치기</summary>
 
 ## 원본 기여 참고
 
@@ -80,3 +74,5 @@ FAISS save/load는 기존 기능입니다. GUI 환산식·DeepL 번역기·FAISS
 | 테스트·비교 도구·문서 | 번역 방향·실패 대체·중복 번역 방지 검증, 변경된 FAISS API·GUI 표시 반영. 과거 Google 평가와 현재 DeepL 연결 구분 |
 
 본문 모델과 분할·모델 공유 구조는 유지했습니다. [GUI 설치·실행](../README.md#4-gui-설치와-실행)
+
+</details>

@@ -37,10 +37,11 @@ class AnalysisProgressTests(TestCase):
 
     def test_ocr_can_be_enabled_explicitly(self):
         with patch('app.ImageEncoder'), patch('app.KoreanTextEncoder'), \
-             patch('app.open_clip.get_tokenizer'), patch('app.SentenceDocumentEmbedder'), \
+             patch('app.open_clip.get_tokenizer'), patch('app.SentenceDocumentEmbedder') as body, \
              patch('app.DocumentTextPreparer'), patch('app.OCRExtractor') as ocr, \
              patch('app.Repository'), patch('app.FaissManager'):
             progress = Mock()
+            body.return_value.backend = 'torch'
             service = build_service(enable_ocr=True, progress=progress)
             try:
                 ocr.assert_called_once_with()

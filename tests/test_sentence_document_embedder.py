@@ -8,15 +8,24 @@ from connection.sentence_document_embedder import SentenceDocumentEmbedder
 
 
 class SentenceDocumentEmbedderTests(unittest.TestCase):
-    def test_korean_query_uses_parent_english_translation_once(self):
+    def test_korean_query_preserves_original_without_parent_translation(self):
         model = Mock()
         model.encode.return_value = np.array([[1., 0.]])
         encoder = SentenceDocumentEmbedder(model=model)
         with patch('similarity.document_embedder.translate_ko_to_en', return_value='cat') as translate:
             vector = encoder.encode_query(' 고양이 ')
-        translate.assert_called_once_with('고양이')
+        translate.assert_not_called()
         self.assertEqual(vector.shape, (1, 2))
-        self.assertEqual(model.encode.call_args.args[0], ['cat'])
+        self.assertEqual(model.encode.call_args.args[0], ['고양이'])
+
+    def test_english_query_is_also_encoded_without_translation(self):
+        model = Mock()
+        model.encode.return_value = np.array([[1., 0.]])
+        encoder = SentenceDocumentEmbedder(model=model)
+        with patch('similarity.document_embedder.translate_ko_to_en') as translate:
+            encoder.encode_query(' primary keys ')
+        translate.assert_not_called()
+        self.assertEqual(model.encode.call_args.args[0], ['primary keys'])
 
     def test_same_model_encodes_body_and_query_with_normalization(self):
         model = Mock()

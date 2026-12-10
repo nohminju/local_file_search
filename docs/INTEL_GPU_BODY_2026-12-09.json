@@ -1,0 +1,756 @@
+{
+  "date_kst": "2026-12-09",
+  "baseline": "a16fed0 source snapshot; body engine identical to pre-GPU fdc9575",
+  "hardware": {
+    "cpu": "Intel Core i5-1340P",
+    "gpu": "Intel Iris Xe",
+    "driver": "32.0.101.7088"
+  },
+  "conditions": {
+    "model": "jhgan/ko-sroberta-multitask",
+    "dtype": "FP32",
+    "sequence": [
+      "A1",
+      "B1",
+      "B2",
+      "A2"
+    ],
+    "supported_files": 124,
+    "batch_size": 8,
+    "torch_threads": 12,
+    "cooldown_seconds": 60,
+    "ocr": false,
+    "empty_file_cache_each_round": true,
+    "translation_unchanged": true,
+    "internal_image_analysis_unchanged": true,
+    "model_download_excluded": true,
+    "model_objects_shared": true,
+    "packages": {
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "open_clip_torch": "4.2.1",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "pypdf": "6.21.4",
+      "python-pptx": "1.0.2",
+      "Pillow": "13.0.0",
+      "openvino": "2026.5.0"
+    },
+    "gpu_devices": [
+      "GPU.0"
+    ],
+    "graph_sha256": "87cd4714c46a59c1849b94d6ba7c845019b48a6c521ea7338a1615adada08514",
+    "graph_bin_sha256": "e69fd8a7df9e544fcf66eba2b89c60486770969fd21c15bb33e1e8aef0b5968a",
+    "files": {
+      "(카드뉴스)유전자변형식품+바로알기 (1).pdf": "f15b985b68e68f185f8699b83a175c5432fcfa1123fe5bb92e0a4ec64202e43c",
+      "10주차 대공황과 미국의 대응 - 루스벨트 정부의 뉴딜 정책을 중심으로.pdf": "7489229e4546d62ac2c4162f0b9764252358e29a2dac58767bd1c45fee6ebb9a",
+      "11주차 파시즘과 홀로코스트.pdf": "c222ef0cccf04f5d3ed3e37b80cbdf40dd2abcb3e9c16e4ed065103ff8ca9a78",
+      "12주차 냉전.pdf": "b2d5855694469f075cd4dea11e8ec4bc4eca409f28cf070e725f6d7f38460280",
+      "13주차 세계화의 밀물과 썰물 .pdf": "416a7892ced4e20d24b1956281ec2e5b65952ac5ba1e932f085e2255cc204b11",
+      "2.+수의+체계.pdf": "794383e4f1fa21068c37ad7a7f43ae040579937af42cbf1039db1ac0fa75358f",
+      "25_2_XR콘텐츠응용_오리엔테이션.pdf": "693b36ce34bf4a2f60c5148d9fa6303a2dec56fb9ab72a932f57da222d22e204",
+      "25_XR콘텐츠응용_기말과제안내_1205.pdf": "8e277a871157f89b8c42a2fbc0d33a6dbc49d07cd3dea96a4772a6d38da9ed20",
+      "25_XR콘텐츠응용_중간과제안내.pdf": "1062dd838862e1e38b23ca899076ee7ebe951cc74708f80ba70f636a66efed13",
+      "266FF743559BA8F409.png": "eaa5a0e0f338241aee322a42b8922c8d7657e562e212616fd8e04b8cb8225f7c",
+      "267_shop1_266765.jpg": "be703d0dad0c3e3a3e5cb0042fd2f9715249d45a7129f8e41e842dca2aad69b9",
+      "29ebe5590eb94373a90be119a0909c1e.png": "5c589d69b232b16f5bab6a0ebf6167484441f07b50b87f8d5dd01aa4953b1ad9",
+      "3.+디지털+코드.pdf": "65bee810dbc32a4a360d5d6b5a9d0189336c01b0875ce14718cdfd4f40249b1a",
+      "4.+논리+게이트.pdf": "5539f221209ca22ea4dbc1a99295761d2956b5802b21b660ac25ecc25c9e43c8",
+      "5.+불+대수.pdf": "eace5172ad6ddd5053b5f715aced27cf03788609c99042adc21edcd74ae7736f",
+      "5a6ac2777ef44.jpg": "16a248302a1f335c6747ca13f49201476d3f86d77623f38a4cc734f4a1364ef3",
+      "6.+논리식의+간소화.pdf": "95d26a814cb010ba2444cbcf52413253ecc246803cfeca3aa6f6f5d78a3e9080",
+      "600px-EM_Spectrum_Properties_edit_ko.svg.png": "72aa6eb494f30e788306a2d08a5ce51d2e8dad3eda50ccb040be5c38d6ea72d7",
+      "7%EC%9E%A5_%EA%B3%BC%EC%97%85+%EB%B6%84%EC%84%9D.pptx": "d2c53389fddc27d5e98a4c6fc584643defa5317a1416f4a6a69f0b1379fcbff7",
+      "7.+조합논리회로.pdf": "30f61a765c76a9fc5c5c2a83b4899da88fa40802ac61f4142dd30e475e7bf0a1",
+      "8%EC%9E%A5_%EB%A7%A5%EB%9D%BD+%EB%B6%84%EC%84%9D.pptx": "91963d6c30a62fdf7c8cf683423e5759bbe00115a99805f22970f32d3a0aca82",
+      "8.+플립플롭.pdf": "48a5c1b1eab01b30f626152482978a5452b8f7563c15a985e94fc8be8b9d1036",
+      "9.+동기+순서논리회로.pptx": "5e7782764afd1fa1decaa224906be616d78ef3917fe58611b2e0881ee092fd76",
+      "9주차 러시아혁명과 소련의 사회주의 실험.pdf": "c9fb699760c1695a47297872bceafb3e413fe08eabc533fe8581ef6a1482dd0e",
+      "BMAICoding102-1-지문인증-형태학적영상처리.pdf": "0e3cc5369789cdc561169c5fa137c5c2334abb59758e0eb75255c28e22db6561",
+      "BMAICoding102-2-지문인증-형태학적영상처리.pdf": "e2bb31e3b2db187f2daec421fdcca40f829d1426b2547c58c4b60602c3f9ade7",
+      "BMAICoding103-필기체군집-주성분분석원리소개.pdf": "a5dd0e30426f5c50f81251a2b570badc95e02ffcac46db6b13ba813e15661a5c",
+      "BMAICoding104-얼굴인증-주성분분석.pdf": "686dc94859a5d63d0d81f27155c34f7de04388317ae4f4c28c8129fc4d7027bd",
+      "CAT.pdf": "9a66cef3b0e3b7ec16a1fb84e450c6d67df135e00681210ef6608978f0f52cae",
+      "CH01_%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B2%A0%EC%9D%B4%EC%8A%A4+%EA%B0%9C%EB%85%90.pdf": "363df637bb39cb4ea5cbd12f3c286a095cbf5eba662f3556ee0223cb311e5ae0",
+      "CH02_%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B2%A0%EC%9D%B4%EC%8A%A4%EC%8B%9C%EC%8A%A4%ED%85%9C.pdf": "77886adbad5252245ed62f85b158f0eb54eb3691fc1ad578a79b2079bd983b9b",
+      "channels4_profile.jpg": "c2773eece8bc008e9f1ef85487bc04bcce006c10bd2e2a8f74eb7a90feeba49f",
+      "content_www_google_co_kr_20161122_215345 (2).jpg": "730eebc315eb561a089098476835bcf171b96563e7b409f813720c1bc8e757be",
+      "gfriend_logo.jpg": "e5d447f5da63fb478a01b9aebe33f80536b9fe0d5a913d84713694b9081cdd94",
+      "H-D-Chakra-Crystal-Suncatcher-with-76mm-AB-Gourd-Prism-Drops-Rainbow-Maker-Craft-Chain-Hanging.jpg": "5517e4c9a4a56118e4f984e373cfac14b3a38727272b6c3197bbb42ed79db313",
+      "H-D-Stained-Glass-Tripod-Figurine-Rainbow-Maker-Crystal-Ball-Prisms-Window-Hanging-Suncatcher-Glass-Paperweight-3.jpg": "da9201767e3ff0e3d12697c508f0554e08afba012d986d404af91938184b1755",
+      "images-1.jpeg": "7df3debbdcc2ebcf5cb197f67f5264829da54f8ab19cb401ed9637b8345c60de",
+      "images.jpeg": "4d8e1dce941564688770ee15850ea27c5802382bc5f777f97ca163882e4f69d5",
+      "image_readtop_2017_398546_14974231252918892.jpg": "ec4b8d563a7a77881972adb8d77028796f1f16532e7773bc879804311b954a0f",
+      "img.png": "03a64eb1c662f1cc4b9c5e9f735d965792769388ba399659df2438c67f2127aa",
+      "img_155543_1.jpg": "80f5b98cf83be0e92f431a7769694e964495e855df772b1cc344b0bda4ffb03f",
+      "IMG_2936 copy_shop1_114057.jpg": "971cb3bf4160cf2b87b4966316e7fbfbe4f31e81721396306d22c16daeab16db",
+      "IS26-01-정보+보안의+세계-보안역사.pdf": "3fe16964efec95540525a3276d8f1387d13350f67949fd3a33ad14286ce94bd3",
+      "IS26-02-정보+보안의+세계-보안개요.pdf": "28151e4eb6b49e3f359cfe5dbe0f1a183de0cb8dca193df9492db88733d9fa4b",
+      "IS26-03-시스템보안.pdf": "79e9b2af78ef4cdf46b1d599ca799c46e7850839a18c9fd4f5234b480540a951",
+      "IS26-04-시스템보안-[실습]로그관리-windows1011.pdf": "6b445f8e5df387f3d698a5541e21c163ac367adaa3c2763e8a1cc1c43c6e42a2",
+      "IS26-04-시스템보안-사용자인증-생체인식개요.pdf": "38a8ab1a361fd2359937ee8ff51362023e898221acd4c036daed681bcb752439",
+      "IS26-10-대칭키암호시스템이해 (1).pdf": "98ebcba9d5ee28bcb92ca8b61237e015d6144bbd4c88b802eea18d58ea1147c3",
+      "IS26-13-비대칭키암호시스템이해(RSA) (1).pdf": "e74b3690657c17af74d7d3029fa283f4f32173bc79ba3ff7d92b1912aee793f8",
+      "IS26-14-비대칭키암호(공개키암호)-양자내성암호PQC (1).pdf": "0ae05c552841a0b22e5023eb4ab996d2caf199a11a6cd26dc53aafa0ce9e474a",
+      "IS26-고전암호 (1).pptx": "f802df0cb24f714b87580f928ba5fe3d3e0183f06c46354f0d0bb3fcbe388376",
+      "KakaoTalk_20240927_182542836.jpg": "90c0f48623f2efc9dbc2876dbfaed12b50045e3c5e4394b2da840f789245006e",
+      "KCI_FI001468979.pdf": "862cb593303c909f7609ec945d583743eb0d3141bf696762fd76c51aa1746ae1",
+      "KCI_FI002421088.pdf": "3b8fad29534aa8abe148d11064f5736c07dd359cbc3bd1b58687e6caa5864f09",
+      "KCI_FI002838640.pdf": "4771f2220ede10b7d8575ba1a55faadbdb12c7791ded5ebc1c3b3260903f84fc",
+      "KCI_FI003383491.pdf": "365e5a54f2bfe9ae13e06f436550af61dc64f5ac6890dade874549c0f1e29782",
+      "KCI_FI003397462.pdf": "75b9ea3d713b4eab4ceba33d1e946e9a58f0ece4b52c92dc42f02e3937712c79",
+      "KCI_FI003397486.pdf": "50cb9202c57636c0281f6a4efdb3130d1b68e069a613b2d6d8550bb3eb4d443a",
+      "ocr_sample.png": "4ca5561da5ed3f46f7f82836461b2697d9711224289983e417a8ad7937a16177",
+      "ocr_sample2.png": "cef683d87851f57ee82a30a2f792f0404ed0c0f2a2304f5a7391f2cd0c2b8fcf",
+      "rBVaWF2wLuuAeFvUAAiJgRHbs3A303.jpg": "341a51756b7c04397db3697711fc97f71155ffee4594d34c1834ef6255f03767",
+      "s9n73e8699n9eunt770e.jpg": "ff8c7395eeba507542ef588126e34a7b59ec31b17802c8965051cbed8992cd22",
+      "semantic_analysis_for_human_motion_synthesis.pdf": "f0b1f3a4daebcb65af2e9fc0e9a04013bd5b8db339b1b03665cae66c931723c2",
+      "Test1.jpg": "211e83e77319cf06a77a5154b4418bba7e42fff847bec252df7df1b21d20f1fa",
+      "Test2.jpg": "db9b990b8b08d03299f0fa29c1514331152a47f985423efbe758daf54ce2a9a2",
+      "Test3.jpg": "ec39e246e1f4d3eb53da72eb94f1cedde17e5c3e40aa16a4c23517c9cef53bfb",
+      "x선.png": "ada3d61295fb97265ea0969b296381d405d04e3d38c3a7fcaa1c8b45f22a79db",
+      "[과제양식]+체험형+문화콘텐츠+감상+및+평가하기_학과_학번_성명_제출일자.pdf": "ec96615d3df4c4852aaf15f7a203c7773da3a44e8892628913d753f4a69632ea",
+      "[과제작성방법]+디지털콘텐츠+감상+및+평가하기_2026년5월03일(일)까지+제출.pdf": "19ad123e3eb5e9cd8950e65a05faa21b06d50cbb842f429c2beeb6b2fbcf1c9f",
+      "[과제작성방법]+체험형+문화콘텐츠+감상+및+평가하기_2026년5월24일(일)까지+제출 (1).pdf": "9a2361f422c2659b89c671a6420b18e786a93bc2d3ad870c80871f7f0935cee6",
+      "[과제작성방법]+체험형+문화콘텐츠+감상+및+평가하기_2026년5월24일(일)까지+제출.pdf": "9a2361f422c2659b89c671a6420b18e786a93bc2d3ad870c80871f7f0935cee6",
+      "[과제작성방법]+최근+유행하는+콘텐츠의+유행+이유+분석하기_2026년3월29일(일)까지+제출.pdf": "7b3b3b5880f7a22365652a09832bfaa44d64d212ba66035220c5521a7be37ed1",
+      "강아지.jpeg": "4217d0dddf69572c541446cf47885687a239cc45f5638c772018e08d374b8b66",
+      "고릴라.jpeg": "8fa49f7f8bfd6f77eb398a4461b95c543ffe8b811414e93573e2efec7774623e",
+      "고양이.jpeg": "6e365a51e4a8411a03342ae6bd39d425444268892cd5c2bd4924a32c56e1836a",
+      "기독교와 시인 고정회.pptx": "474c52656da4c113328a123ee80eb5e670117c7b17384eb2fe2ff2889f3271d4",
+      "데이터 베이스 5장.pdf": "d7473f75c653606fd29ccb80f0f82509e7a734e410e60d22a5623cb1b5253e65",
+      "데이터 베이스.pdf": "77886adbad5252245ed62f85b158f0eb54eb3691fc1ad578a79b2079bd983b9b",
+      "데이터베이스 3장.pdf": "0beb69f3abe592b9438d980eaabaaac25a83324834f75f52e33a7258eea9f02d",
+      "데이터베이스 4장.pdf": "49f28916607f220fdad4dcdcc9e3f0cca7bcfe9f1bfd97f96ced5059103db3c8",
+      "데이터베이스 수업 2 .pdf": "363df637bb39cb4ea5cbd12f3c286a095cbf5eba662f3556ee0223cb311e5ae0",
+      "동적계획법.pdf": "0c028f3f91f6c786e7e3a35c3301e4d52f12c0cf23ccb00b5cb5e8a20168a24a",
+      "딥러닝 응용.pdf": "6d17115e409b9becca08d3dc4e7dca461cdf886b239ce3d0781822dc1b4de593",
+      "로지스틱회귀.pdf": "a16dfc5edb227b48d1a68267bfdc7275b7c17321fdad4363e9091725286e56f3",
+      "바울사상과 현대 몸에 대한 이해.pptx": "61fc896f6fe434e887d8b55369a03ce47711f91ebd67b86f55d4aa98d8527955",
+      "비행기.jpeg": "4d8e1dce941564688770ee15850ea27c5802382bc5f777f97ca163882e4f69d5",
+      "상황지능.pptx": "12509ac3f8edecf40fe0da8c7db64525595c6e3b90f1a22d34d70325036fad41",
+      "서양사입문.pdf": "15801d3fc7f039c0b7900d04af9a60db288d175a4e5b954ca6a335a2d041f127",
+      "여우.jpeg": "68f6a4a23d52d03ac0fb4499ed39f9053622300094210eacebbcaf4b7c6650da",
+      "인간컴퓨터상호작용 2.pptx": "d2c53389fddc27d5e98a4c6fc584643defa5317a1416f4a6a69f0b1379fcbff7",
+      "인간컴퓨터상호작용.pptx": "91963d6c30a62fdf7c8cf683423e5759bbe00115a99805f22970f32d3a0aca82",
+      "자동차.jpeg": "7df3debbdcc2ebcf5cb197f67f5264829da54f8ab19cb401ed9637b8345c60de",
+      "치킨.jpeg": "ccb859be24781546eae98f1ab53ffd2e8a2877ab0df109bb3d9b5d86c298245d",
+      "탐색.pdf": "9aa893530e1d44df797a14374b5078f4d3c016c557eec906974d20d139f7a110",
+      "파워의 기술 소프트 하드.pptx": "4c3fc6439d0fac95a5eb1968f2589bfd18274cc5611c7f06ce17f3b8c231deef",
+      "판다.jpeg": "d7380d2ab92f0f828814fb58f8e47324fe299deee2a7ad8dcbd8d77303729338",
+      "피자.jpeg": "3e89ddc8e5f1312ac5371ec02277088dd02c8eef6eaf8c740cd8f96371f2d99a",
+      "개혁주의생명신학적 입장에서 본 네팔여신사상의 ‘생명관’ 분석.pdf": "fc02c76c7d8aaf77a5e5abc6eb663f3b826d8629a52d373f576d02ad7d003e77",
+      "게임 내러티브와 생성형 AI 기반 인터랙션을 활용한 몰입형 공간 UX 기획 연구 - 전문가 인터뷰 분석 -.pdf": "f5dc03082b08553439a05c86f80da9d024c5465737e28ec2a85f7da006fc6513",
+      "귀궁,  K-pop 데몬 헌터스 로 본 K-판타지의 무속 활용 경향.pdf": "fbe4f5519c0da42b33e359098532bad1367f3f12d3d1869e1dd7a09b90a714a2",
+      "노민주_srt 앱 분석.pdf": "bf71fc595bc7195fa9b415cb0102ff6334cfce39e00e719bbd9e8de83181e853",
+      "스위치vlan설정.pptx": "4b8061bc2269213c5e97b39754b259d4ab831bb4e7bf42247e0c64d950b6f5ef",
+      "신화와정치_2주차_1교시.pdf": "d5e445068fd2d19f3c3ada7272d5cf63d93fdc6bc43c7b63f28cf6d1617531a5",
+      "신화와정치_2주차_2교시.pdf": "acb5bb3073d95faf4e2f04316df9c05f53a77e1b030c02aaa6a15be63d201c25",
+      "신화와정치_3주차_1교시.pdf": "736a139f07435f4133fb3b154b7ff70060b608b4486ebaeb36f33f79bc35dd66",
+      "신화와정치_3주차_2교시.pdf": "e1a9320d1fc101e1821d43429ccba744e1ea37dcd67499e0932ba968f3b2a195",
+      "알고리즘2026_DP_실습.pdf": "86f4fbf1e5e7042fc4ab159a249d523526578f99602518bb1f2a599a291cd138",
+      "알고리즘2026_Greedy_실습.pdf": "918ed0258c4336d59ea2c1cb191b8582db28e9cd29a0dab352cf816c663c7e3f",
+      "알고리즘2026_알고리즘기초_실습.pdf": "a849a0d914b671da26a6d0ede076397d6b9381c8324d2966532713c7a13c64b1",
+      "알고리즘2026_정렬_실습.pdf": "c9dc4b32da1cfad818fbb4ff38905a9ce9178010b8146f8e06bf74b3bad08c11",
+      "자기소개서.pptx": "75b590d5a21375eea1bfac74cd70e53511c464072cbcda48d9bb6307a89267d8",
+      "페르소나_경로맵.pptx": "c33907bdcb317c1e95324547561002f0fab591172c1a812052044e9d396f80e2",
+      "한신대_2026-1_문화산업과+콘텐츠_1주차.pdf": "7bbe04cace1bacd1e607ae9626d4ad2d78c02977ced4d7fd97eeb571fbc69cb4",
+      "incremental_real_20261208\\cat.jpg": "2743ac102aca5d2aec6870e1a127041d97d1fd5b0be0900e58ec9e179f33a442",
+      "incremental_real_20261208\\cat_visual.pdf": "9701498b4452d80ec8a3e536e19a2e16d23b00ff3226287eefceca5a6ba0ca0c",
+      "incremental_real_20261208\\cat_visual.pptx": "f3255a9295ac1d6fd1e30283bc3200c4a4bbbc2beb3d618e67155bfa09f07f89",
+      "incremental_real_20261208\\cropped.pptx": "fa219615dae3cd01f62e8449f7b477bebadd53d3cfba3348ada6377098d8c65e",
+      "incremental_real_20261208\\dog.jpg": "d4cb12ea8a768582562e1f1c0c930ea6fc4757f5b66551b986b41498efd75ca1",
+      "incremental_real_20261208\\dog_visual.pdf": "aa7f83e4001565df27ab5ffc92d725844b1735b35cd09196199b0e3eb77e9275",
+      "incremental_real_20261208\\dog_visual.pptx": "c29c8d23883acf76ba39d2f64b381e86f264908fd35a9d33cd0cf853a07efc79",
+      "incremental_real_20261208\\dummy.pdf": "3df79d34abbca99308e79cb94461c1893582604d68329a41fd4bec1885e6adb4",
+      "incremental_real_20261208\\fruits.jpg": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+      "incremental_real_20261208\\images_handout.pdf": "c00781b5c86447cdb8bc1d90d8e2707ae841b9eb6cc06d36f4ff68b88b365c08",
+      "incremental_real_20261208\\sample.pptx": "108d7219130a8460298896f45ff777dfe52b8b5527a4b4628b10731ed01d6a8e"
+    }
+  },
+  "rounds": {
+    "A1": {
+      "analysis_seconds": 810.2649541999999,
+      "stage_seconds": {
+        "loader": 182.3078882999971,
+        "images": 144.26617259999603,
+        "body": 468.4709625000005,
+        "preparation": 2.161121300000559
+      },
+      "stage_cpu_seconds": {
+        "loader": 304.03125,
+        "images": 1699.203125,
+        "body": 5581.75,
+        "preparation": 2.4375
+      },
+      "utilization": {
+        "system_busy_percent": 60.1442471679079,
+        "own_percent": 58.7613160143524,
+        "other_busy_percent_estimate": 1.3829311535554965,
+        "own_cpu_seconds": 7617.734375
+      },
+      "calls": {
+        "loader": 124,
+        "image_inputs": 2063,
+        "image_calls": 92,
+        "text_inputs": 4476
+      },
+      "stats": {
+        "reused": 0,
+        "analyzed": 124,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "vectors": {
+        "doc": 4635,
+        "img": 4005
+      },
+      "body_forward_owner": "SentenceTransformer",
+      "max_monitor_gap_seconds": 7.469403000000057
+    },
+    "B1": {
+      "analysis_seconds": 484.92187269999977,
+      "stage_seconds": {
+        "loader": 183.47977880000508,
+        "images": 143.97908110000026,
+        "body": 141.9500794000005,
+        "preparation": 2.1506853000000774
+      },
+      "stage_cpu_seconds": {
+        "loader": 304.375,
+        "images": 1696.875,
+        "body": 16.140625,
+        "preparation": 2.296875
+      },
+      "utilization": {
+        "system_busy_percent": 27.58616523183809,
+        "own_percent": 26.39460303076071,
+        "other_busy_percent_estimate": 1.1915622010773816,
+        "own_cpu_seconds": 2047.953125
+      },
+      "calls": {
+        "loader": 124,
+        "image_inputs": 2063,
+        "image_calls": 92,
+        "text_inputs": 4476
+      },
+      "stats": {
+        "reused": 0,
+        "analyzed": 124,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "vectors": {
+        "doc": 4635,
+        "img": 4005
+      },
+      "body_forward_owner": "IntelGpuBody",
+      "max_monitor_gap_seconds": 7.442543699999987
+    },
+    "B2": {
+      "analysis_seconds": 485.25336680000055,
+      "stage_seconds": {
+        "loader": 182.96005789999435,
+        "images": 144.47449910000523,
+        "body": 142.20816969999942,
+        "preparation": 2.2056078000005073
+      },
+      "stage_cpu_seconds": {
+        "loader": 303.765625,
+        "images": 1701.921875,
+        "body": 15.96875,
+        "preparation": 2.703125
+      },
+      "utilization": {
+        "system_busy_percent": 27.572188725115318,
+        "own_percent": 26.43713322009612,
+        "other_busy_percent_estimate": 1.1350555050191993,
+        "own_cpu_seconds": 2052.5625
+      },
+      "calls": {
+        "loader": 124,
+        "image_inputs": 2063,
+        "image_calls": 92,
+        "text_inputs": 4476
+      },
+      "stats": {
+        "reused": 0,
+        "analyzed": 124,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "vectors": {
+        "doc": 4635,
+        "img": 4005
+      },
+      "body_forward_owner": "IntelGpuBody",
+      "max_monitor_gap_seconds": 8.90657420000025
+    },
+    "A2": {
+      "analysis_seconds": 811.1214289999989,
+      "stage_seconds": {
+        "loader": 182.50920939998832,
+        "images": 144.5202529999915,
+        "body": 468.6893701000008,
+        "preparation": 2.2176189000001614
+      },
+      "stage_cpu_seconds": {
+        "loader": 303.296875,
+        "images": 1702.9375,
+        "body": 5583.421875,
+        "preparation": 2.984375
+      },
+      "utilization": {
+        "system_busy_percent": 60.04688284465934,
+        "own_percent": 58.73924397500063,
+        "other_busy_percent_estimate": 1.3076388696587102,
+        "own_cpu_seconds": 7623.078125
+      },
+      "calls": {
+        "loader": 124,
+        "image_inputs": 2063,
+        "image_calls": 92,
+        "text_inputs": 4476
+      },
+      "stats": {
+        "reused": 0,
+        "analyzed": 124,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "vectors": {
+        "doc": 4635,
+        "img": 4005
+      },
+      "body_forward_owner": "SentenceTransformer",
+      "max_monitor_gap_seconds": 7.4862224999997125
+    }
+  },
+  "performance": {
+    "times": {
+      "A": [
+        810.2649541999999,
+        811.1214289999989
+      ],
+      "B": [
+        484.92187269999977,
+        485.25336680000055
+      ]
+    },
+    "medians": {
+      "A": 810.6931915999994,
+      "B": 485.08761975000016
+    },
+    "median_observed_reduction_percent": 40.163846844128294,
+    "paired_savings_seconds": [
+      325.34308150000015,
+      325.86806219999835
+    ],
+    "status": "all_optimized_faster_nonoverlapping",
+    "stage_medians": {
+      "loader": {
+        "A": 182.4085488499927,
+        "B": 183.21991834999972
+      },
+      "images": {
+        "A": 144.39321279999376,
+        "B": 144.22679010000275
+      },
+      "body": {
+        "A": 468.58016630000066,
+        "B": 142.07912454999996
+      },
+      "preparation": {
+        "A": 2.1893701000003603,
+        "B": 2.1781465500002923
+      }
+    }
+  },
+  "quality_pairs": [
+    {
+      "left": "A1",
+      "right": "B1",
+      "vectors": {
+        "doc": {
+          "max_component_error": 2.682209014892578e-07,
+          "max_l2_error": 1.3279184310225377e-06,
+          "min_cosine": 0.9999999999991197
+        },
+        "img": {
+          "max_component_error": 0.0,
+          "max_l2_error": 0.0,
+          "min_cosine": 0.9999999999999998
+        }
+      },
+      "comparisons": 36,
+      "exact_orders": 36,
+      "top1_matches": 36,
+      "top5_matches": 36,
+      "top10_matches": 36,
+      "max_search_score_error": 3.5762786865234375e-07,
+      "rank_changes": [],
+      "source_changes": []
+    },
+    {
+      "left": "A2",
+      "right": "B2",
+      "vectors": {
+        "doc": {
+          "max_component_error": 2.682209014892578e-07,
+          "max_l2_error": 1.3279184310225377e-06,
+          "min_cosine": 0.9999999999991197
+        },
+        "img": {
+          "max_component_error": 0.0,
+          "max_l2_error": 0.0,
+          "min_cosine": 0.9999999999999998
+        }
+      },
+      "comparisons": 36,
+      "exact_orders": 36,
+      "top1_matches": 36,
+      "top5_matches": 36,
+      "top10_matches": 36,
+      "max_search_score_error": 3.5762786865234375e-07,
+      "rank_changes": [],
+      "source_changes": []
+    },
+    {
+      "left": "A1",
+      "right": "A2",
+      "vectors": {
+        "doc": {
+          "max_component_error": 0.0,
+          "max_l2_error": 0.0,
+          "min_cosine": 0.9999999999999998
+        },
+        "img": {
+          "max_component_error": 0.0,
+          "max_l2_error": 0.0,
+          "min_cosine": 0.9999999999999998
+        }
+      },
+      "comparisons": 36,
+      "exact_orders": 36,
+      "top1_matches": 36,
+      "top5_matches": 36,
+      "top10_matches": 36,
+      "max_search_score_error": 0.0,
+      "rank_changes": [],
+      "source_changes": []
+    },
+    {
+      "left": "B1",
+      "right": "B2",
+      "vectors": {
+        "doc": {
+          "max_component_error": 0.0,
+          "max_l2_error": 0.0,
+          "min_cosine": 0.9999999999999998
+        },
+        "img": {
+          "max_component_error": 0.0,
+          "max_l2_error": 0.0,
+          "min_cosine": 0.9999999999999998
+        }
+      },
+      "comparisons": 36,
+      "exact_orders": 36,
+      "top1_matches": 36,
+      "top5_matches": 36,
+      "top10_matches": 36,
+      "max_search_score_error": 0.0,
+      "rank_changes": [],
+      "source_changes": []
+    }
+  ],
+  "startup": {
+    "common_model_load_seconds": 1.2912070000002132,
+    "first_gpu_prepare_seconds": 30.27459110000018,
+    "cached_gpu_prepare_seconds": 3.7585267999984353,
+    "cache_reused": true,
+    "max_component_error": 1.043081283569336e-07,
+    "backend": "openvino-gpu-fp32",
+    "devices": [
+      "GPU.0"
+    ]
+  },
+  "gui_progress": {
+    "tests": 154,
+    "successful": true,
+    "real_model": "jhgan/ko-sroberta-multitask",
+    "dtype": "torch.float32",
+    "backend": "openvino-gpu-fp32",
+    "execution_devices": [
+      "GPU.0"
+    ],
+    "cpu_gpu_max_component_error": 1.2665987014770508e-07,
+    "progress": [
+      "본문 8/19개 분석 중",
+      "본문 16/19개 분석 중",
+      "본문 19/19개 분석 중"
+    ],
+    "body_vectors_bit_identical": true,
+    "query_progress_suppressed": true,
+    "cuda": false,
+    "xpu": false
+  },
+  "incremental": {
+    "initial": {
+      "seconds": 1.422243700000763,
+      "stats": {
+        "reused": 0,
+        "analyzed": 6,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "analysis_calls": {
+        "loaded": [
+          "anchor.jpg",
+          "document.pdf",
+          "photo.jpg",
+          "slides.pptx",
+          "visual.pdf",
+          "visual.pptx"
+        ],
+        "image_inputs": 4,
+        "document_inputs": 3,
+        "image_calls": 4,
+        "document_calls": 1
+      },
+      "vectors": {
+        "doc": 3,
+        "img": 4
+      },
+      "fresh_reference": {
+        "metadata_equal": true,
+        "vector_max_errors": {
+          "doc": 0.0,
+          "img": 0.0
+        },
+        "search_max_score_error": 0.0,
+        "result_members_equal": true
+      },
+      "code_unchanged": true
+    },
+    "warm": {
+      "seconds": 0.11549319999903673,
+      "stats": {
+        "reused": 6,
+        "analyzed": 0,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "analysis_calls": {
+        "loaded": [],
+        "image_inputs": 0,
+        "document_inputs": 0,
+        "image_calls": 0,
+        "document_calls": 0
+      },
+      "vectors": {
+        "doc": 3,
+        "img": 4
+      },
+      "fresh_reference": {
+        "metadata_equal": true,
+        "vector_max_errors": {
+          "doc": 0.0,
+          "img": 0.0
+        },
+        "search_max_score_error": 0.0,
+        "result_members_equal": true
+      },
+      "code_unchanged": true
+    },
+    "added": {
+      "seconds": 0.9244968999992125,
+      "stats": {
+        "reused": 6,
+        "analyzed": 3,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "analysis_calls": {
+        "loaded": [
+          "added.jpg",
+          "added.pdf",
+          "added.pptx"
+        ],
+        "image_inputs": 2,
+        "document_inputs": 9,
+        "image_calls": 2,
+        "document_calls": 1
+      },
+      "vectors": {
+        "doc": 12,
+        "img": 9
+      },
+      "fresh_reference": {
+        "metadata_equal": true,
+        "vector_max_errors": {
+          "doc": 0.0,
+          "img": 0.0
+        },
+        "search_max_score_error": 0.0,
+        "result_members_equal": true
+      },
+      "code_unchanged": true
+    },
+    "modified": {
+      "seconds": 1.3249252999994496,
+      "stats": {
+        "reused": 4,
+        "analyzed": 5,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "analysis_calls": {
+        "loaded": [
+          "document.pdf",
+          "photo.jpg",
+          "slides.pptx",
+          "visual.pdf",
+          "visual.pptx"
+        ],
+        "image_inputs": 4,
+        "document_inputs": 9,
+        "image_calls": 4,
+        "document_calls": 1
+      },
+      "vectors": {
+        "doc": 18,
+        "img": 13
+      },
+      "fresh_reference": {
+        "metadata_equal": true,
+        "vector_max_errors": {
+          "doc": 0.0,
+          "img": 0.0
+        },
+        "search_max_score_error": 0.0,
+        "result_members_equal": true
+      },
+      "code_unchanged": true
+    },
+    "deleted": {
+      "seconds": 0.07572029999937513,
+      "stats": {
+        "reused": 6,
+        "analyzed": 0,
+        "deleted": 3,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "analysis_calls": {
+        "loaded": [],
+        "image_inputs": 0,
+        "document_inputs": 0,
+        "image_calls": 0,
+        "document_calls": 0
+      },
+      "vectors": {
+        "doc": 9,
+        "img": 8
+      },
+      "fresh_reference": {
+        "metadata_equal": true,
+        "vector_max_errors": {
+          "doc": 0.0,
+          "img": 0.0
+        },
+        "search_max_score_error": 0.0,
+        "result_members_equal": true
+      },
+      "code_unchanged": true
+    },
+    "restart": {
+      "seconds": 0.05589650000001711,
+      "stats": {
+        "reused": 6,
+        "analyzed": 0,
+        "deleted": 0,
+        "failed": 0,
+        "cache_enabled": true
+      },
+      "analysis_calls": {
+        "loaded": [],
+        "image_inputs": 0,
+        "document_inputs": 0,
+        "image_calls": 0,
+        "document_calls": 0
+      },
+      "vectors": {
+        "doc": 9,
+        "img": 8
+      },
+      "fresh_reference": {
+        "metadata_equal": true,
+        "vector_max_errors": {
+          "doc": 0.0,
+          "img": 0.0
+        },
+        "search_max_score_error": 0.0,
+        "result_members_equal": true
+      },
+      "code_unchanged": true
+    }
+  },
+  "excluded_attempt": {
+    "reason": "First CPU/GPU attempt had different unchanged loader/image stage times; stopped before four rounds. Cause unconfirmed. Not used to calculate improvement.",
+    "A1_seconds": 544.7406812,
+    "B1_seconds": 485.3070674
+  },
+  "limits": [
+    "One PC, two rounds per backend",
+    "No whole-folder OCR-on timing",
+    "No live Korean translation API quality evaluation",
+    "No human relevance accuracy evaluation",
+    "No long GUI visual test",
+    "No peak memory or temperature measurement"
+  ],
+  "final_folder_check": {
+    "completed": true,
+    "tests": 154,
+    "versions": {
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "open_clip_torch": "4.2.1",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "pypdf": "6.21.4",
+      "python-pptx": "1.0.2",
+      "Pillow": "13.0.0",
+      "openvino": "2026.5.0"
+    },
+    "backend": "openvino-gpu-fp32",
+    "gpu_devices": [
+      "GPU.0"
+    ],
+    "documents": 6,
+    "analysis_seconds": 0.046871399999872665,
+    "stats": {
+      "reused": 6,
+      "analyzed": 0,
+      "deleted": 0,
+      "failed": 0,
+      "cache_enabled": true
+    },
+    "calls": {
+      "loader": 0,
+      "body": 0,
+      "image": 0
+    },
+    "profile_matches": true,
+    "search_cases": 18,
+    "max_search_score_error": 0.0
+  }
+}
