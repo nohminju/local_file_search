@@ -12,7 +12,7 @@ class SentenceDocumentEmbedderTests(unittest.TestCase):
         model = Mock()
         model.encode.return_value = np.array([[1., 0.]])
         encoder = SentenceDocumentEmbedder(model=model)
-        with patch('connection.translator.translate_ko_to_en', return_value='cat') as translate:
+        with patch('similarity.document_embedder.translate_ko_to_en', return_value='cat') as translate:
             vector = encoder.encode_query(' 고양이 ')
         translate.assert_not_called()
         self.assertEqual(vector.shape, (1, 2))
@@ -22,7 +22,7 @@ class SentenceDocumentEmbedderTests(unittest.TestCase):
         model = Mock()
         model.encode.return_value = np.array([[1., 0.]])
         encoder = SentenceDocumentEmbedder(model=model)
-        with patch('connection.translator.translate_ko_to_en') as translate:
+        with patch('similarity.document_embedder.translate_ko_to_en') as translate:
             encoder.encode_query(' primary keys ')
         translate.assert_not_called()
         self.assertEqual(model.encode.call_args.args[0], ['primary keys'])

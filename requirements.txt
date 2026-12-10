@@ -10,7 +10,7 @@ pypdf
 python-pptx
 Pillow
 sentence-transformers>=3,<7
-# 이전 ko-sroberta/Intel GPU 실험·테스트 재현용. 현재 앱 본문은 공유 OpenCLIP 사용.
+# Intel GPU가 있으면 같은 본문 모델의 FP32 계산에 사용. 없으면 기존 PyTorch 사용.
 openvino>=2026.5,<2027
 customtkinter>=5.2,<6
 faiss-cpu
