@@ -7,7 +7,7 @@ import open_clip
 from file_loader.document_loader import DocumentLoader
 from file_encoder.image_encoder import ImageEncoder
 from file_encoder.document_encoder import DocumentEncoder
-from connection.sentence_document_embedder import SentenceDocumentEmbedder
+from similarity.document_embedder import DocumentEmbedder
 from query_encoder.text_encoder import KoreanTextEncoder
 from database.manager import Repository
 from database.faiss import FaissManager
@@ -29,12 +29,12 @@ def build_service(*, enable_ocr=False, progress=None, cache_dir=None):
         model=image_encoder.model,
         tokenizer=open_clip.get_tokenizer(model_name),
     )
-    report('본문 검색 모델 준비 중 (첫 실행은 다운로드가 필요합니다)')
-    document_embedder = SentenceDocumentEmbedder()
-    report('본문 검색 모델 준비 완료: ' +
-           ('Intel GPU · FP32' if document_embedder.backend == 'openvino-gpu-fp32' else 'PyTorch'))
-    text_preparer = DocumentTextPreparer(document_embedder.model.tokenizer,
-                                         document_embedder.model.max_seq_length)
+    document_embedder = DocumentEmbedder(model=image_encoder.model,
+                                         tokenizer=query_encoder.tokenizer,
+                                         progress=report)
+    report('본문 검색 모델 준비 완료: OpenCLIP (이미지 모델 공유)')
+    text_preparer = DocumentTextPreparer(query_encoder.tokenizer.tokenizer,
+                                         document_embedder.max_seq_length)
 
     # CPU에서 오래 걸리는 OCR은 화면에서 선택한 경우에만 준비한다.
     ocr_extractor = None
@@ -45,7 +45,6 @@ def build_service(*, enable_ocr=False, progress=None, cache_dir=None):
     from huggingface_hub.constants import HF_HUB_CACHE
     root = Path(__file__).resolve().parent
     model_directories = [Path(HF_HUB_CACHE) / name for name in (
-        'models--jhgan--ko-sroberta-multitask',
         'models--laion--CLIP-ViT-B-32-xlm-roberta-base-laion5B-s13B-b90k',
         'models--xlm-roberta-base',
     )]
@@ -53,21 +52,22 @@ def build_service(*, enable_ocr=False, progress=None, cache_dir=None):
         storage = ocr_extractor.reader.model_storage_directory
         if isinstance(storage, (str, Path)):
             model_directories.append(Path(storage))
-    max_length = document_embedder.model.max_seq_length
+    max_length = document_embedder.max_seq_length
     settings = dict(image_model=model_name, image_weights=pretrained,
-                    body_model='jhgan/ko-sroberta-multitask',
-                    body_backend=document_embedder.backend,
+                    body_model=model_name, body_weights=pretrained,
+                    body_backend='openclip-shared',
                     max_seq_length=max_length if isinstance(max_length, int) else None,
                     overlap=32, ocr=enable_ocr, ocr_languages=['ko', 'en'],
-                    ocr_min_confidence=0.3, doc_dim=768, img_dim=512)
+                    ocr_min_confidence=0.3, doc_dim=512, img_dim=512)
     analysis_cache = AnalysisCache(cache_dir if cache_dir is not None else root / '.analysis-cache',
-                                   build_cache_profile(root, settings, model_directories))
+                                   build_cache_profile(root, settings, model_directories),
+                                   doc_dim=512, img_dim=512)
 
     session = TemporaryDirectory(prefix='document-search-')
     repository = Repository(str(Path(session.name) / 'document_metadata.db'))
     service = DocumentSearch(DocumentLoader(), image_encoder, document_encoder,
                              document_embedder, query_encoder, repository,
-                             FaissManager(doc_dim=768, img_dim=512),
+                             FaissManager(doc_dim=512, img_dim=512),
                              text_preparer=text_preparer,
                              ocr_extractor=ocr_extractor,
                              image_query_translator=translate_ko_to_en,

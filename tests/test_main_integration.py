@@ -12,6 +12,32 @@ from similarity.document_embedder import DocumentEmbedder
 
 
 class MainIntegrationTests(unittest.TestCase):
+    def test_openclip_batches_body_and_preserves_query_with_separate_progress(self):
+        model = Mock()
+        model.encode_text.side_effect = lambda tokens: tokens.float()
+        tokenizer = Mock(side_effect=lambda texts: torch.tensor([[3., 4.]] * len(texts)))
+        tokenizer.context_length = 77
+        progress = Mock()
+        with patch('connection.translator.translate_ko_to_en') as translate:
+            embedder = DocumentEmbedder(model=model, tokenizer=tokenizer,
+                                        batch_size=2, progress=progress)
+            vectors = embedder.embed_chunks([SimpleNamespace(text=f'page {i}') for i in range(5)])
+            self.assertEqual([len(c.args[0]) for c in tokenizer.call_args_list], [2, 2, 1])
+            self.assertEqual(vectors.shape, (5, 2))
+            self.assertEqual([c.args[0] for c in progress.call_args_list],
+                             ['본문 2/5개 분석 중', '본문 4/5개 분석 중', '본문 5/5개 분석 중'])
+            progress.reset_mock()
+            embedder.encode_query(' 한국어 검색 ')
+            tokenizer.assert_called_with(['한국어 검색'])
+            progress.assert_not_called()
+            translate.assert_not_called()
+
+    def test_invalid_openclip_batch_size_does_not_load_weights(self):
+        with patch('similarity.document_embedder.open_clip.create_model_and_transforms') as load:
+            with self.assertRaises(ValueError):
+                DocumentEmbedder(batch_size=0)
+            load.assert_not_called()
+
     def test_original_text_api_preserves_rows_and_query_dimension(self):
         model = Mock()
         model.encode_text.side_effect = lambda tokens: tokens.float()
