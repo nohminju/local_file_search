@@ -1,9 +1,9 @@
 """검색 모드별 번역 주입과 원문 대체를 검증한다."""
 import unittest
 from unittest.mock import Mock, patch
-import torch
+import numpy as np
 from connection.service import DocumentSearch
-from similarity.document_embedder import DocumentEmbedder
+from connection.sentence_document_embedder import SentenceDocumentEmbedder
 
 
 class ImageTranslationTests(unittest.TestCase):
@@ -41,16 +41,15 @@ class ImageTranslationTests(unittest.TestCase):
         image = Mock(return_value='cat')
         service = self.make_service(image)
         model = Mock()
-        model.encode_text.return_value = torch.tensor([[1., 0.]])
-        tokenizer = Mock(return_value=torch.tensor([[1, 0]]))
-        service.document_embedder = DocumentEmbedder(model=model, tokenizer=tokenizer)
+        model.encode.return_value = np.array([[1., 0.]])
+        service.document_embedder = SentenceDocumentEmbedder(model=model)
         service.vector_index.chunk_metas['img'] = [{'file_path':'/scan.pdf'}]
-        with patch('connection.translator.translate_ko_to_en') as body_translate:
+        with patch('similarity.document_embedder.translate_ko_to_en') as body_translate:
             service.search('고양이', mode='documents')
         image.assert_called_once_with('고양이')
         service.query_encoder.encode_text.assert_called_once_with('cat')
         body_translate.assert_not_called()
-        tokenizer.assert_called_once_with(['고양이'])
+        self.assertEqual(model.encode.call_args.args[0], ['고양이'])
 
     def test_document_translation_failure_or_invalid_result_uses_original(self):
         for translator in (Mock(side_effect=RuntimeError('offline')),

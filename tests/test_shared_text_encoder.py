@@ -26,32 +26,28 @@ class SharedTextEncoderTests(unittest.TestCase):
         load.assert_not_called()
         model.eval.assert_called_once()
 
-    def test_factory_shares_openclip_model_tokenizer_and_512_dimensional_indices(self):
+    def test_factory_shares_image_model_and_keeps_body_model_separate(self):
         with patch('app.ImageEncoder') as image_class, \
              patch('app.KoreanTextEncoder') as text_class, \
              patch('app.open_clip.get_tokenizer') as tokenizer, \
-             patch('app.DocumentEmbedder') as body_class, \
+             patch('app.SentenceDocumentEmbedder') as sentence_class, \
              patch('app.DocumentTextPreparer') as prepare_class, \
              patch('app.OCRExtractor') as ocr_class, \
-             patch('app.Repository'), patch('app.FaissManager') as index_class, \
-             patch('app.AnalysisCache') as cache_class:
-            body_class.return_value.max_seq_length = 77
-            text_class.return_value.tokenizer = tokenizer.return_value
-            progress = Mock()
-            service = build_service(progress=progress)
+             patch('app.Repository'), patch('app.FaissManager') as index_class:
+            sentence_class.return_value.backend = 'torch'
+            service = build_service()
             try:
                 text_class.assert_called_once_with(model=image_class.return_value.model,
                                                    tokenizer=tokenizer.return_value)
-                body_class.assert_called_once_with(model=image_class.return_value.model,
-                                                   tokenizer=tokenizer.return_value,
-                                                   progress=progress)
-                self.assertIs(service.document_embedder, body_class.return_value)
+                sentence_class.assert_called_once_with()
+                self.assertIs(service.document_embedder, sentence_class.return_value)
+                self.assertIsNot(service.document_embedder.model, image_class.return_value.model)
                 self.assertIs(service.document_encoder.image_encoder, service.image_encoder)
                 self.assertIs(service.query_encoder, text_class.return_value)
                 image_class.assert_called_once()
-                index_class.assert_called_once_with(doc_dim=512, img_dim=512)
-                self.assertEqual(cache_class.call_args.kwargs, {'doc_dim':512, 'img_dim':512})
-                prepare_class.assert_called_once_with(tokenizer.return_value.tokenizer, 77)
+                index_class.assert_called_once_with(doc_dim=768, img_dim=512)
+                prepare_class.assert_called_once_with(sentence_class.return_value.model.tokenizer,
+                                                       sentence_class.return_value.model.max_seq_length)
                 self.assertIs(service.text_preparer, prepare_class.return_value)
 
                 # 기본 분석은 OCR 모델을 만들지 않는다.

@@ -34,7 +34,7 @@ class IntelGpuBodyTests(unittest.TestCase):
         model.encode.return_value = np.ones((1, 768), dtype=np.float32)
         runtime = Mock()
         with patch('connection.intel_gpu_body.IntelGpuBody', return_value=runtime), \
-             patch('connection.translator.translate_ko_to_en', return_value='a cat') as translate:
+             patch('similarity.document_embedder.translate_ko_to_en', return_value='a cat') as translate:
             body = SentenceDocumentEmbedder(model=model, use_gpu=True)
             body.encode_query(' 고양이 ')
         translate.assert_not_called()

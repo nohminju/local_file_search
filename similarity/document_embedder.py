@@ -1,14 +1,11 @@
 import torch
 import open_clip
 import numpy as np
+from connection.translator import translate_ko_to_en
 
 
 class DocumentEmbedder:
-    def __init__(self, model=None, tokenizer=None, model_name='xlm-roberta-base-ViT-B-32', pretrained='laion5b_s13b_b90k', batch_size=8, progress=None):
-        if batch_size < 1:
-            raise ValueError('batch_size는 1 이상이어야 합니다.')
-        self.batch_size = batch_size
-        self.progress = progress
+    def __init__(self, model=None, tokenizer=None, model_name='xlm-roberta-base-ViT-B-32', pretrained='laion5b_s13b_b90k'):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         
         if model is not None and tokenizer is not None:
@@ -20,7 +17,7 @@ class DocumentEmbedder:
             self.model.eval()
             self.tokenizer = open_clip.get_tokenizer(model_name)
             
-        self.max_seq_length = getattr(self.tokenizer, 'context_length', 77)
+        self.max_seq_length = getattr(self.model, 'context_length', 77)
         self.chunks = []
         self.embeddings = None
 
@@ -38,14 +35,7 @@ class DocumentEmbedder:
             return None
         
         texts = [c.text.strip() for c in self.chunks]
-        vectors = []
-        for start in range(0, len(texts), self.batch_size):
-            batch = texts[start:start + self.batch_size]
-            vectors.append(self._encode(batch))
-            progress = getattr(self, 'progress', None)
-            if progress is not None:
-                progress(f'본문 {start + len(batch)}/{len(texts)}개 분석 중')
-        self.embeddings = np.concatenate(vectors, axis=0)
+        self.embeddings = self._encode(texts)
         return self.embeddings
 
     def encode_query(self, query):
@@ -53,7 +43,8 @@ class DocumentEmbedder:
         if not query:
             return None
         
-        return self._encode([query])
+        translated_query = translate_ko_to_en(query)
+        return self._encode([translated_query])
 
     def search(self, query, top_k=3, min_score=0.0, debug=False):
         if self.embeddings is None or len(self.embeddings) == 0:
