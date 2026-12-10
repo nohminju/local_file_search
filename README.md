@@ -38,7 +38,7 @@ Python과 Tkinter가 필요하다. 검증 환경은 Windows·Python 3.14.3이며
 DEEPL_API_KEY=본인의_API_키
 ```
 
-본문 검색어는 번역하지 않고 원문을 ko-sroberta에 전달한다. 이미지 검색어만 **한→영 번역 → OpenCLIP 인코딩** 흐름을 사용하며 문서 내부 이미지 검색에도 적용한다. ASCII 검색어는 그대로, 키가 없거나 요청이 실패하면 원문을 사용한다. 이미지 검색어 번역에는 인터넷이 필요하며 해당 검색어가 DeepL로 전송된다. `.env`와 키는 공유·커밋하지 않는다.
+본문 검색어는 번역하지 않고 원문을 OpenCLIP 텍스트 인코더에 전달한다. 이미지 검색어만 **한→영 번역 → OpenCLIP 인코딩** 흐름을 사용하며 문서 내부 이미지 검색에도 적용한다. ASCII 검색어는 그대로, 키가 없거나 요청이 실패하면 원문을 사용한다. 이미지 검색어 번역에는 인터넷이 필요하며 해당 검색어가 DeepL로 전송된다. `.env`와 키는 공유·커밋하지 않는다.
 
 ## 현재 기능
 
@@ -47,12 +47,12 @@ DEEPL_API_KEY=본인의_API_키
 | 문서 검색 | PDF/PPTX만 반환. 본문·선택한 OCR·문서 내부 이미지 검색 |
 | 이미지 검색 | JPG/JPEG/PNG/WEBP만 반환. 이미지 내용 검색 |
 | 변경된 파일만 분석 | 내용이 같은 파일은 저장 결과 재사용. 추가·변경 파일만 분석하고 삭제 반영 |
-| 본문 모델 | `jhgan/ko-sroberta-multitask`, 768차원 |
+| 본문 모델 | OpenCLIP `xlm-roberta-base-ViT-B-32` / `laion5b_s13b_b90k`, 512차원 |
 | 이미지 모델 | OpenCLIP `xlm-roberta-base-ViT-B-32` / `laion5b_s13b_b90k`, 512차원 |
-| 본문 가속 | 사용 가능한 Intel GPU에서 같은 모델의 FP32 계산. 준비 실패·미지원이면 기존 PyTorch |
+| 모델 공유 | 본문·이미지·검색어가 같은 OpenCLIP 모델과 토크나이저 공유 |
 | 진행 표시 | 처리 단계·경과 시간·본문 완료 개수·재사용/새 분석/삭제 수 |
 
-Intel GPU 가속은 본문 계산 장치 변경이다. 이미지 검색어 번역과 문서 내부 이미지 분석은 유지한다. Intel GPU가 없어도 변경 없는 파일의 재사용은 동작한다. 기존 PyTorch의 실행 장치는 PC 환경에 따라 달라진다.
+본문은 8개씩 OpenCLIP으로 인코딩하며 이미지 실행 장치를 공유한다. 토크나이저 입력 상한 77토큰에 맞춰 본문을 분할하고 32토큰을 겹친다. 이전 ko-sroberta 본문용 Intel GPU 경로는 현재 앱에서 호출하지 않는다. 모델·본문 차원이 달라 기존 분석 캐시는 재사용하지 않으며 한 번 다시 분석한다.
 
 GUI 일치도는 문서 모드에서 `원본×100`, 이미지 모드에서 기존 `(원본−0.15)/0.17×100`이며 둘 다 0~100%로 제한한다. 내부 이미지가 근거여도 문서 검색에는 문서 수식을 쓴다. 정확도·확률이 아니며 정렬에는 원본 유사도를 사용한다.
 
@@ -70,7 +70,7 @@ app.py --gui
   → app.py: build_service() → DocumentSearch.analyze()
 ```
 
-화면을 띄울 때 모든 파일을 바로 분석하지 않는다. 분석 요청을 받으면 작업 스레드에서 모델을 준비한다. `build_service()`는 이미지 모델 → 공유 모델을 쓰는 문서 이미지/검색어 인코더 → 본문 모델·실행 장치 → 본문 분할기 → 선택한 OCR → 캐시·SQLite·FAISS → 검색 서비스를 조립한다.
+화면을 띄울 때 모든 파일을 바로 분석하지 않는다. 분석 요청을 받으면 작업 스레드에서 모델을 준비한다. `build_service()`는 OpenCLIP 모델 → 같은 모델·토크나이저를 쓰는 본문/문서 이미지/검색어 인코더 → 본문 분할기 → 선택한 OCR → 캐시·SQLite·FAISS → 검색 서비스를 조립한다.
 
 ### 2. 폴더 분석
 
@@ -111,17 +111,18 @@ gui/window.py: search() → search_job()
 | `connection/service.py` | 변경 파일 판정·분석 연결·검색 정책 |
 | `file_loader/document_loader.py` | 수집·본문/내부 이미지 추출 |
 | `connection/text_preparation.py` | 긴 본문 분할 |
-| `connection/sentence_document_embedder.py`, `connection/intel_gpu_body.py` | 본문 모델·Intel GPU 연결 |
+| `similarity/document_embedder.py` | 공유 OpenCLIP 본문 인코딩·검색어 처리 |
+| `connection/sentence_document_embedder.py`, `connection/intel_gpu_body.py` | 이전 ko-sroberta·Intel GPU 실험 코드 보존. 현재 앱에서는 미사용 |
 | `file_encoder/`, `query_encoder/`, `similarity/` | 이미지·검색어·본문 인코딩 및 기존 번역 연결 |
 | `database/`, `connection/analysis_cache.py` | SQLite·FAISS·분석 결과 저장/복원 |
 
-분석 결과는 `.analysis-cache/`, GPU 변환 모델은 `.models/body-gpu/`, 원본 모델은 Hugging Face 캐시를 사용한다. SQLite는 실행별 임시 폴더, FAISS는 메모리에 구성한다. 원본 문서는 수정하지 않는다. 개인 환경과 캐시는 Git에서 제외한다.
+분석 결과는 `.analysis-cache/`, 원본 모델은 Hugging Face 캐시를 사용한다. `.models/body-gpu/`는 이전 실험 자료이며 현재 앱에서 사용하지 않는다. SQLite는 실행별 임시 폴더, FAISS는 메모리에 구성한다. 원본 문서는 수정하지 않는다. 개인 환경과 캐시는 Git에서 제외한다.
 
 모델·실행 장치·패키지·분석 코드·분할·OCR 설정이 바뀌면 다시 분석할 수 있다. 주석·서식·설명 문자열만 바뀌면 재사용한다. 재실행에도 모델 준비·파일 해시 확인·인덱스 복원 시간은 남는다.
 
 ## 검증과 제한
 
-본문 검색 번역 제거 후보에서 회귀 **155개가 통과**했다. 같은 124개 저장 벡터와 이전 실제 번역문으로 70개 질의를 전후 비교했다. AI 최소 후보의 문서 1위 포함은 10/50→41/50, 상위 5개 포함은 29/50→50/50이었다. 이미지 20개는 상위 5개 순위·점수·근거가 모두 같았다. 수동 확정 정답률이 아니며 비교 조건은 [검색 동작](docs/SEARCH_BEHAVIOR.md#본문-검색어-번역-제거-비교)을 따른다. 전체 분석 속도·GPU 벡터 보존·변경 파일 처리는 앞선 [GPU 검증 보고서](docs/INTEL_GPU_BODY_2026-12-09.md)의 별도 실험이다.
+OpenCLIP 복원 후보에서 회귀 **157개가 통과**했다. 실제 모델에서 본문·이미지 모델과 토크나이저 공유, 본문/이미지 인덱스 및 캐시가 모두 512차원인 것을 확인했다. 대표 문서 6개·질의 8개에서 AI 최소 후보의 1위 포함은 한국어 8/8·영어 7/8이었다. 일부 자료 검증이며 전체 품질이나 수동 확정 정답률이 아니다. 본문 검색어 원문 사용을 유지하며 상세 조건은 [검색 동작](docs/SEARCH_BEHAVIOR.md)을 따른다. 이전 ko-sroberta 기준의 10/50→41/50과 GPU 속도 수치는 현재 OpenCLIP의 성능 수치가 아니다.
 
 프로젝트 루트에서 회귀를 실행한다. 현재 작업 PC에서는 아래 `.venv` 대신 위 `.venv314` Python을 사용한다.
 
@@ -129,7 +130,7 @@ gui/window.py: search() → search_job()
 & .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 ```
 
-첫 실행에는 모델 다운로드·GPU 준비 시간이 든다. PDF/PPTX의 추출 가능한 본문과 삽입 이미지를 사용하며 페이지 전체 렌더링은 하지 않는다. PPT·HWP/HWPX·DOCX·TXT/MD는 수집하지 않는다. 파일명은 표시·열기에만 사용한다. 두 모델 점수는 같은 신뢰도로 보정되지 않았다.
+첫 실행에는 OpenCLIP 모델 다운로드와 준비 시간이 든다. PDF/PPTX의 추출 가능한 본문과 삽입 이미지를 사용하며 페이지 전체 렌더링은 하지 않는다. PPT·HWP/HWPX·DOCX·TXT/MD는 수집하지 않는다. 파일명은 표시·열기에만 사용한다. 본문·이미지 점수는 정답 확률로 보정된 값이 아니다.
 
 전체 OCR 켜짐 시간, 모든 질의의 정답률, 다른 PC 새 설치, 장시간 GUI 육안 검사는 미확인이다. 현재 CPU ONNX 경로는 사용하지 않는다.
 
