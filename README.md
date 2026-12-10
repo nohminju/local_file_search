@@ -1,6 +1,6 @@
 # Local File Search
 
-선택한 폴더의 PDF·PPTX와 이미지 파일을 내용으로 검색하는 로컬 프로그램이다. 현재 기준은 2026-12-09, [document-search-demo-final 브랜치](https://github.com/Edmond1889/local_file_search/tree/document-search-demo-final)다.
+선택한 폴더의 PDF·PPTX와 이미지 파일을 내용으로 검색하는 로컬 프로그램이다. 현재 기준은 2026-12-10, [document-search-demo-final 브랜치](https://github.com/Edmond1889/local_file_search/tree/document-search-demo-final)다.
 
 처음에는 **이 README만 읽으면 된다.** 상세 구현은 [분석·검색 동작](docs/SEARCH_BEHAVIOR.md), 보고서·이전 기록은 [문서 안내](docs/README.md)에서 찾는다.
 
@@ -38,7 +38,7 @@ Python과 Tkinter가 필요하다. 검증 환경은 Windows·Python 3.14.3이며
 DEEPL_API_KEY=본인의_API_키
 ```
 
-기존 **검색어 → 한→영 번역 → 영어 → 모델** 흐름을 유지한다. ASCII 검색어는 그대로, 키가 없거나 요청이 실패하면 원문을 사용한다. 번역에는 인터넷이 필요하며 검색어가 DeepL로 전송된다. `.env`와 키는 공유·커밋하지 않는다.
+본문 검색어는 번역하지 않고 원문을 ko-sroberta에 전달한다. 이미지 검색어만 **한→영 번역 → OpenCLIP 인코딩** 흐름을 사용하며 문서 내부 이미지 검색에도 적용한다. ASCII 검색어는 그대로, 키가 없거나 요청이 실패하면 원문을 사용한다. 이미지 검색어 번역에는 인터넷이 필요하며 해당 검색어가 DeepL로 전송된다. `.env`와 키는 공유·커밋하지 않는다.
 
 ## 현재 기능
 
@@ -52,7 +52,7 @@ DEEPL_API_KEY=본인의_API_키
 | 본문 가속 | 사용 가능한 Intel GPU에서 같은 모델의 FP32 계산. 준비 실패·미지원이면 기존 PyTorch |
 | 진행 표시 | 처리 단계·경과 시간·본문 완료 개수·재사용/새 분석/삭제 수 |
 
-Intel GPU 가속은 본문 계산 장치 변경이다. 번역과 문서 내부 이미지 분석은 유지한다. Intel GPU가 없어도 변경 없는 파일의 재사용은 동작한다. 기존 PyTorch의 실행 장치는 PC 환경에 따라 달라진다.
+Intel GPU 가속은 본문 계산 장치 변경이다. 이미지 검색어 번역과 문서 내부 이미지 분석은 유지한다. Intel GPU가 없어도 변경 없는 파일의 재사용은 동작한다. 기존 PyTorch의 실행 장치는 PC 환경에 따라 달라진다.
 
 GUI 일치도는 문서 모드에서 `원본×100`, 이미지 모드에서 기존 `(원본−0.15)/0.17×100`이며 둘 다 0~100%로 제한한다. 내부 이미지가 근거여도 문서 검색에는 문서 수식을 쓴다. 정확도·확률이 아니며 정렬에는 원본 유사도를 사용한다.
 
@@ -94,7 +94,8 @@ flowchart TD
 ```text
 gui/window.py: search() → search_job()
   → connection/service.py: DocumentSearch.search(query, mode=...)
-  → 기존 한→영 번역 → 검색어 벡터 → FAISS 검색
+  → 본문 검색어는 원문 / 이미지 검색어는 한→영 번역
+  → 검색어 벡터 → FAISS 검색
   → 파일 종류 필터·파일별 최고 점수·정렬
   → gui/window.py: poll_messages() → show_results()
 ```
@@ -120,7 +121,7 @@ gui/window.py: search() → search_job()
 
 ## 검증과 제한
 
-현재 코드의 회귀는 **154개 통과**했다. 실제 모델로 전체 124개 분석, 전후 벡터·검색 비교, 사진/PDF/PPTX 추가·교체·삭제·재시작을 확인했다. 조건과 수치는 [GPU 검증 보고서](docs/INTEL_GPU_BODY_2026-12-09.md)를 따른다. 다른 PC의 속도를 보장하는 수치가 아니다.
+본문 검색 번역 제거 후보에서 회귀 **155개가 통과**했다. 같은 124개 저장 벡터와 이전 실제 번역문으로 70개 질의를 전후 비교했다. AI 최소 후보의 문서 1위 포함은 10/50→41/50, 상위 5개 포함은 29/50→50/50이었다. 이미지 20개는 상위 5개 순위·점수·근거가 모두 같았다. 수동 확정 정답률이 아니며 비교 조건은 [검색 동작](docs/SEARCH_BEHAVIOR.md#본문-검색어-번역-제거-비교)을 따른다. 전체 분석 속도·GPU 벡터 보존·변경 파일 처리는 앞선 [GPU 검증 보고서](docs/INTEL_GPU_BODY_2026-12-09.md)의 별도 실험이다.
 
 프로젝트 루트에서 회귀를 실행한다. 현재 작업 PC에서는 아래 `.venv` 대신 위 `.venv314` Python을 사용한다.
 

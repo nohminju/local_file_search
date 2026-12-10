@@ -35,6 +35,13 @@ class SentenceDocumentEmbedder(DocumentEmbedder):
         self.chunks = []
         self.embeddings = None
 
+    def encode_query(self, query):
+        """본문과 같은 모델에 검색어 원문을 전달한다."""
+        query = query.strip()
+        if not query:
+            return None
+        return self._encode([query])
+
     def _encode(self, text_list):
         vectors = self.model.encode(text_list, batch_size=self.batch_size,
                                     convert_to_numpy=True, normalize_embeddings=True,

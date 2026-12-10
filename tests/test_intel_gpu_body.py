@@ -1,4 +1,4 @@
-"""GPU 선택·CPU 대체·기존 번역과 GPU 출력 메모리 수명 확인."""
+"""GPU 선택·CPU 대체·검색어 원문과 GPU 출력 메모리 수명 확인."""
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -29,7 +29,7 @@ class IntelGpuBodyTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'GPU 없음'):
                 SentenceDocumentEmbedder(use_gpu=True)
 
-    def test_gpu_forward_is_selected_without_changing_query_translation(self):
+    def test_gpu_forward_preserves_original_query_without_translation(self):
         model = Mock()
         model.encode.return_value = np.ones((1, 768), dtype=np.float32)
         runtime = Mock()
@@ -37,10 +37,10 @@ class IntelGpuBodyTests(unittest.TestCase):
              patch('similarity.document_embedder.translate_ko_to_en', return_value='a cat') as translate:
             body = SentenceDocumentEmbedder(model=model, use_gpu=True)
             body.encode_query(' 고양이 ')
-        translate.assert_called_once_with('고양이')
+        translate.assert_not_called()
         self.assertIs(model.forward, runtime.forward)
         self.assertEqual(body.backend, 'openvino-gpu-fp32')
-        self.assertEqual(model.encode.call_args.args[0], ['a cat'])
+        self.assertEqual(model.encode.call_args.args[0], ['고양이'])
         self.assertTrue(model.encode.call_args.kwargs['normalize_embeddings'])
 
     def test_padding_preserves_tokens_masks_and_original_features(self):
